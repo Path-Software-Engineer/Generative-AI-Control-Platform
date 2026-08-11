@@ -1,0 +1,6 @@
+{
+  "message_type": "generation.job.requested.v1",
+  "schema_version": "1.0",
+  "attempt": 0,
+  "payload": { "model_registration": "arbitrary/python.py" }
+}

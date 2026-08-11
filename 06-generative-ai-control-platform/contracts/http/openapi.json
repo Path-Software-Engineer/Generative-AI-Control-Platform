@@ -1,0 +1,147 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Generative AI Control Platform Catalog API",
+    "version": "1.0.0",
+    "description": "Read-only Sprint 1 catalog. It exposes editorial evidence and does not execute models or jobs."
+  },
+  "servers": [{ "url": "http://localhost:5080" }],
+  "paths": {
+    "/api/v1/catalog-summary": {
+      "get": {
+        "operationId": "getCatalogSummary",
+        "responses": { "200": { "description": "Catalog counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CatalogSummary" } } } } }
+      }
+    },
+    "/api/v1/model-families": {
+      "get": {
+        "operationId": "listModelFamilies",
+        "responses": { "200": { "description": "Published model families", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/ModelFamily" } } } } } }
+      }
+    },
+    "/api/v1/model-notes": {
+      "get": {
+        "operationId": "listModelNotes",
+        "parameters": [
+          { "name": "family", "in": "query", "schema": { "type": "string", "enum": ["vae", "gan", "diffusion"] } },
+          { "name": "query", "in": "query", "schema": { "type": "string", "minLength": 1, "maxLength": 120 } }
+        ],
+        "responses": { "200": { "description": "Published visual notes", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/ModelNote" } } } } } }
+      }
+    },
+    "/api/v1/model-notes/{slug}": {
+      "get": {
+        "operationId": "getModelNote",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string", "pattern": "^[a-z0-9-]+$" } }],
+        "responses": {
+          "200": { "description": "Published visual note", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ModelNote" } } } },
+          "404": { "description": "Note does not exist or is not published", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
+      }
+    },
+    "/api/v1/safety-notes": {
+      "get": {
+        "operationId": "listSafetyNotes",
+        "responses": { "200": { "description": "Safety notes and remaining boundaries", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SafetyNote" } } } } } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CatalogSummary": {
+        "type": "object",
+        "required": ["familyCount", "publishedNoteCount", "safetyNoteCount", "schemaVersion"],
+        "properties": {
+          "familyCount": { "type": "integer", "minimum": 0 },
+          "publishedNoteCount": { "type": "integer", "minimum": 0 },
+          "safetyNoteCount": { "type": "integer", "minimum": 0 },
+          "schemaVersion": { "type": "string", "const": "1.0" }
+        },
+        "additionalProperties": false
+      },
+      "ModelFamily": {
+        "type": "object",
+        "required": ["id", "slug", "name", "summary", "coreMechanism", "accent", "displayOrder", "version", "publishedAt", "noteCount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string", "enum": ["vae", "gan", "diffusion"] },
+          "name": { "type": "string" },
+          "summary": { "type": "string" },
+          "coreMechanism": { "type": "string" },
+          "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "displayOrder": { "type": "integer", "minimum": 1 },
+          "version": { "type": "string" },
+          "publishedAt": { "type": "string", "format": "date-time" },
+          "noteCount": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "Stage": {
+        "type": "object",
+        "required": ["position", "label", "description"],
+        "properties": {
+          "position": { "type": "integer", "minimum": 1 },
+          "label": { "type": "string" },
+          "description": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ArtifactReference": {
+        "type": "object",
+        "required": ["label", "uri", "sha256", "provenance"],
+        "properties": {
+          "label": { "type": "string" },
+          "uri": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "provenance": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ModelNote": {
+        "type": "object",
+        "required": ["id", "familySlug", "slug", "title", "summary", "interpretationBoundary", "version", "displayOrder", "publishedAt", "stages", "artifacts"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "familySlug": { "type": "string", "enum": ["vae", "gan", "diffusion"] },
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "summary": { "type": "string" },
+          "interpretationBoundary": { "type": "string" },
+          "version": { "type": "string" },
+          "displayOrder": { "type": "integer", "minimum": 1 },
+          "publishedAt": { "type": "string", "format": "date-time" },
+          "stages": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/Stage" } },
+          "artifacts": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/ArtifactReference" } }
+        },
+        "additionalProperties": false
+      },
+      "SafetyNote": {
+        "type": "object",
+        "required": ["id", "slug", "title", "risk", "control", "limitation", "severity", "version"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "risk": { "type": "string" },
+          "control": { "type": "string" },
+          "limitation": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Information", "Caution", "High"] },
+          "version": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "required": ["title", "status", "type", "schemaVersion"],
+        "properties": {
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "type": { "type": "string", "format": "uri" },
+          "detail": { "type": "string" },
+          "traceId": { "type": "string" },
+          "schemaVersion": { "type": "string", "const": "1.0" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@page "/"
+@attribute [StreamRendering]
+@inject IControlApiClient Api
+
+<PageTitle>Generative Models Visual Notes</PageTitle>
+
+<section class="hero">
+    <div class="hero-copy">
+        <span class="eyebrow">Registered generative evidence</span>
+        <h1>Understand the mechanism.<br /><span>Keep the boundary visible.</span></h1>
+        <p>Explore versioned visual notes for VAEs, GANs and diffusion models. Every statement comes from the product catalog; this sprint does not pretend that a training run occurred.</p>
+        <div class="hero-actions">
+            <a class="button primary" href="/notes">Explore visual notes</a>
+            <a class="button ghost" href="/compare">Compare families</a>
+        </div>
+    </div>
+    <div class="hero-orbit" aria-label="Three connected generative model families">
+        <span class="orbit-center">Σ</span>
+        <span class="orbit-node node-vae">VAE</span>
+        <span class="orbit-node node-gan">GAN</span>
+        <span class="orbit-node node-diffusion">D</span>
+    </div>
+</section>
+
+@if (_loading)
+{
+    <LoadingPanel />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else
+{
+    <section class="evidence-strip" aria-label="Catalog evidence summary">
+        <div><span>Model families</span><strong>@_summary!.FamilyCount</strong></div>
+        <div><span>Published notes</span><strong>@_summary.PublishedNoteCount</strong></div>
+        <div><span>Safety boundaries</span><strong>@_summary.SafetyNoteCount</strong></div>
+        <div><span>Execution claims</span><strong>0</strong></div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Progressive reading</span><h2>Three families. Three different mechanisms.</h2></div>
+            <p>Use the same evidence structure to compare without flattening meaningful differences.</p>
+        </div>
+        <div class="family-grid">
+            @foreach (var family in _families)
+            {
+                <FamilyCard Family="family" />
+            }
+        </div>
+    </section>
+
+    <section class="boundary-banner">
+        <span class="boundary-index">01</span>
+        <div><span class="eyebrow">Evidence boundary</span><h2>Visual explanation is not runtime evidence.</h2></div>
+        <p>Sprint 1 publishes editorial notes, manifests and safety limitations. Jobs, losses, generated samples and worker execution begin only in later verified sprints.</p>
+        <a class="text-link" href="/safety">Review the safety boundary →</a>
+    </section>
+}
+
+@code {
+    private CatalogSummaryResource? _summary;
+    private IReadOnlyList<ModelFamilyResource> _families = [];
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var summaryTask = Api.GetSummaryAsync();
+            var familiesTask = Api.ListFamiliesAsync();
+            await Task.WhenAll(summaryTask, familiesTask);
+            _summary = await summaryTask;
+            _families = await familiesTask;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "The control API did not return the verified catalog. No local fixture was displayed.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

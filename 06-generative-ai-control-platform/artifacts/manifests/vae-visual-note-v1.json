@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "artifactId": "vae-visual-note-v1",
+  "family": "vae",
+  "contentType": "application/vnd.generative-control.visual-note+json",
+  "source": "Sprint 1 editorial synthesis",
+  "evidenceBoundary": "Conceptual note only; no model weights or generated samples are included."
+}

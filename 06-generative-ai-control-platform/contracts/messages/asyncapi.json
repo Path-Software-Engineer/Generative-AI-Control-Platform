@@ -1,0 +1,35 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Generative job lifecycle contracts",
+    "version": "1.0.0",
+    "description": "Sprint 1 design contract only. No broker, producer or worker is activated by this release."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "generationJobCommands": {
+      "address": "generation.jobs.commands.v1",
+      "messages": { "jobRequested": { "$ref": "#/components/messages/JobRequested" } }
+    },
+    "generationJobEvents": {
+      "address": "generation.jobs.events.v1",
+      "messages": { "jobProgressed": { "$ref": "#/components/messages/JobProgressed" } }
+    }
+  },
+  "operations": {
+    "requestGeneration": { "action": "send", "channel": { "$ref": "#/channels/generationJobCommands" }, "messages": [{ "$ref": "#/channels/generationJobCommands/messages/jobRequested" }] },
+    "observeProgress": { "action": "receive", "channel": { "$ref": "#/channels/generationJobEvents" }, "messages": [{ "$ref": "#/channels/generationJobEvents/messages/jobProgressed" }] }
+  },
+  "components": {
+    "messages": {
+      "JobRequested": {
+        "name": "generation.job.requested.v1",
+        "payload": { "$ref": "./schemas/generation-job-requested-v1.schema.json" }
+      },
+      "JobProgressed": {
+        "name": "generation.job.progressed.v1",
+        "payload": { "$ref": "./schemas/generation-job-progressed-v1.schema.json" }
+      }
+    }
+  }
+}

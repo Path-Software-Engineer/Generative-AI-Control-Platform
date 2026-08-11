@@ -1,0 +1,17 @@
+<Router AppAssembly="@typeof(Program).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <PageTitle>Page not found · Generative Control</PageTitle>
+            <section class="state-panel" role="status">
+                <span class="eyebrow">404 · Route unavailable</span>
+                <h1>This note is outside the catalog.</h1>
+                <p>Return to the verified Sprint 1 model notes.</p>
+                <a class="button primary" href="/notes">Open visual notes</a>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

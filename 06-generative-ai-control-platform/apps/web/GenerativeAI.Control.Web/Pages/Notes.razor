@@ -1,0 +1,96 @@
+@page "/notes"
+@attribute [StreamRendering]
+@inject IControlApiClient Api
+
+<PageTitle>Visual notes · Generative Control</PageTitle>
+
+<section class="page-heading">
+    <span class="eyebrow">Published catalog</span>
+    <h1>Visual notes, not mystery diagrams.</h1>
+    <p>Filter by family or search the editorial content stored in PostgreSQL. Draft notes never appear in this view.</p>
+</section>
+
+<form class="filter-bar" method="get" action="/notes" aria-label="Filter model notes">
+    <label>
+        <span>Search notes</span>
+        <input type="search" name="query" value="@Query" maxlength="120" placeholder="latent, denoising, adversarial…" />
+    </label>
+    <div class="filter-chips" role="group" aria-label="Filter by family">
+        <a class="@ChipClass(null)" href="@FilterUrl(null)">All</a>
+        @foreach (var family in _families)
+        {
+            <a class="@ChipClass(family.Slug)" href="@FilterUrl(family.Slug)">@family.Slug.ToUpperInvariant()</a>
+        }
+    </div>
+    @if (_selectedFamily is not null)
+    {
+        <input type="hidden" name="family" value="@_selectedFamily" />
+    }
+    <button class="button secondary" type="submit">Apply search</button>
+</form>
+
+@if (_loading)
+{
+    <LoadingPanel Title="Loading published notes…" />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else if (!_notes.Any())
+{
+    <section class="state-panel" role="status">
+        <div><strong>No published note matches this filter.</strong><p>Change the family or search phrase. Draft content is intentionally excluded.</p></div>
+    </section>
+}
+else
+{
+    <div class="notes-grid">
+        @foreach (var note in _notes)
+        {
+            <NoteCard Note="note" />
+        }
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "family")] public string? Family { get; set; }
+    [SupplyParameterFromQuery(Name = "query")] public string? Query { get; set; }
+
+    private IReadOnlyList<ModelFamilyResource> _families = [];
+    private IReadOnlyList<ModelNoteResource> _notes = [];
+    private string? _selectedFamily;
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _selectedFamily = string.IsNullOrWhiteSpace(Family) ? null : Family.ToLowerInvariant();
+        try
+        {
+            var familiesTask = Api.ListFamiliesAsync();
+            var notesTask = Api.ListNotesAsync(_selectedFamily, Query);
+            await Task.WhenAll(familiesTask, notesTask);
+            _families = await familiesTask;
+            _notes = await notesTask;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "Published notes could not be retrieved from the API. No fixture content has replaced them.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private string ChipClass(string? slug) => _selectedFamily == slug ? "filter-chip active" : "filter-chip";
+    private string FilterUrl(string? slug)
+    {
+        var family = slug is null ? string.Empty : $"family={Uri.EscapeDataString(slug)}";
+        var query = string.IsNullOrWhiteSpace(Query) ? string.Empty : $"query={Uri.EscapeDataString(Query)}";
+        var parts = new[] { family, query }.Where(value => value.Length > 0);
+        var suffix = string.Join('&', parts);
+        return suffix.Length == 0 ? "/notes" : $"/notes?{suffix}";
+    }
+}

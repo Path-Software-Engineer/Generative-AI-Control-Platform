@@ -1,0 +1,10 @@
+namespace GenerativeAI.Control.Web.Services;
+
+public interface IControlApiClient
+{
+    Task<CatalogSummaryResource> GetSummaryAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ModelFamilyResource>> ListFamiliesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ModelNoteResource>> ListNotesAsync(string? family = null, string? query = null, CancellationToken cancellationToken = default);
+    Task<ModelNoteResource?> FindNoteAsync(string slug, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<SafetyNoteResource>> ListSafetyNotesAsync(CancellationToken cancellationToken = default);
+}

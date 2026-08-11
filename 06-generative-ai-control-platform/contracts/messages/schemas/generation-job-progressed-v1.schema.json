@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://generative-control.local/schemas/generation-job-progressed-v1.schema.json",
+  "allOf": [
+    { "$ref": "message-envelope-v1.schema.json" },
+    {
+      "properties": {
+        "message_type": { "const": "generation.job.progressed.v1" },
+        "payload": {
+          "type": "object",
+          "required": ["sequence", "progress_percent", "status_text"],
+          "properties": {
+            "sequence": { "type": "integer", "minimum": 1 },
+            "progress_percent": { "type": "number", "minimum": 0, "maximum": 100 },
+            "status_text": { "type": "string", "maxLength": 240 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

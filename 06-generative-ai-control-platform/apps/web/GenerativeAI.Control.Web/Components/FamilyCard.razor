@@ -1,0 +1,19 @@
+<article class="family-card" style="--family-accent:@Family.Accent">
+    <div class="family-card-head">
+        <span class="family-code">@Family.Slug.ToUpperInvariant()</span>
+        <span class="version-chip">v@(Family.Version)</span>
+    </div>
+    <h2>@Family.Name</h2>
+    <p>@Family.Summary</p>
+    <div class="mechanism">
+        <span>Core mechanism</span>
+        <strong>@Family.CoreMechanism</strong>
+    </div>
+    <a class="text-link" href="/notes?family=@Family.Slug" aria-label="Explore @Family.Name notes">
+        Explore @Family.NoteCount verified note@(Family.NoteCount == 1 ? string.Empty : "s") <span aria-hidden="true">→</span>
+    </a>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ModelFamilyResource Family { get; set; } = default!;
+}
