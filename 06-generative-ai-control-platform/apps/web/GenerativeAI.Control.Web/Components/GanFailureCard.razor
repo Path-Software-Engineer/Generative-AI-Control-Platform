@@ -1,0 +1,16 @@
+<article class="failure-card severity-@Failure.Severity.ToLowerInvariant()">
+    <div class="gan-card-head">
+        <span>@Failure.Severity</span>
+        <strong>@(Failure.IllustratedInFixture ? "Illustrated" : "Watch condition")</strong>
+    </div>
+    <h3>@Failure.Title</h3>
+    <dl>
+        <div><dt>Signal</dt><dd>@Failure.Signal</dd></div>
+        <div><dt>Evidence</dt><dd>@Failure.Evidence</dd></div>
+        <div><dt>Review response</dt><dd>@Failure.Response</dd></div>
+    </dl>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GanFailureModeResource Failure { get; set; } = default!;
+}

@@ -1,4 +1,5 @@
 using GenerativeAI.Control.Application.Catalog;
+using GenerativeAI.Control.Application.GanProgress;
 using GenerativeAI.Control.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -18,6 +19,8 @@ public static class DependencyInjection
                 postgres.MigrationsAssembly(typeof(ControlDbContext).Assembly.FullName)));
         services.AddScoped<IModelCatalogRepository, PostgresModelCatalogRepository>();
         services.AddScoped<ModelCatalogQueryService>();
+        services.AddScoped<IGanProgressRepository, PostgresGanProgressRepository>();
+        services.AddScoped<GanProgressQueryService>();
         return services;
     }
 }

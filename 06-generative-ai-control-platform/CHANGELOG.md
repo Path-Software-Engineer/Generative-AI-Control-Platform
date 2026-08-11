@@ -1,5 +1,23 @@
 # Changelog
 
+## [v0.2.0-sprint-02-gan-training-progress-board] - 2026-08-11
+
+### Added
+
+- GAN progress bounded context with explicit `ControlledReferenceFixture` and future `ImportedExperiment` evidence kinds.
+- PostgreSQL persistence for concepts, runs, loss observations, epoch snapshots and failure modes.
+- Four read-only `/api/v1/gan-progress` resources and matching OpenAPI 3.1 schemas.
+- API-driven Blazor progress board with concept cards, accessible loss chart, exact-value table, epoch comparison and failure review.
+- Four 16:9 reference plates plus a versioned run manifest and SHA-256 drift validation.
+- Domain, application and Blazor renderer tests for the Sprint 2 behavior.
+- Cross-layer smoke assertions covering exact catalog and GAN evidence counts.
+
+### Evidence boundary
+
+- The registered trajectory is deterministic pedagogical evidence, not PyTorch output.
+- No training job, inference endpoint, broker, GPU, live progress or convergence claim is included.
+- Sprint 3 conditioned-generation controls remain deferred.
+
 ## [v0.1.0-sprint-01-generative-models-visual-notes] - Sprint 1 baseline
 
 ### Added

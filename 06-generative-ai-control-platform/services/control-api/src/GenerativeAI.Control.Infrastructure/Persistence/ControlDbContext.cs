@@ -1,5 +1,6 @@
 using GenerativeAI.Control.Domain.Auditing;
 using GenerativeAI.Control.Domain.Catalog;
+using GenerativeAI.Control.Domain.GanProgress;
 using GenerativeAI.Control.Domain.Safety;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,11 @@ public sealed class ControlDbContext(DbContextOptions<ControlDbContext> options)
     public DbSet<ArtifactReference> ArtifactReferences => Set<ArtifactReference>();
     public DbSet<SafetyNote> SafetyNotes => Set<SafetyNote>();
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+    public DbSet<GanConceptCard> GanConceptCards => Set<GanConceptCard>();
+    public DbSet<GanTrainingRun> GanTrainingRuns => Set<GanTrainingRun>();
+    public DbSet<GanLossObservation> GanLossObservations => Set<GanLossObservation>();
+    public DbSet<GanEpochSnapshot> GanEpochSnapshots => Set<GanEpochSnapshot>();
+    public DbSet<GanFailureMode> GanFailureModes => Set<GanFailureMode>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

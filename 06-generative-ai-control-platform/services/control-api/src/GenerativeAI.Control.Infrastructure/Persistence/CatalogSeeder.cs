@@ -51,8 +51,8 @@ public static class CatalogSeeder
 
         var artifacts = new[]
         {
-            new ArtifactReference(Guid.Parse("40000000-0000-0000-0000-000000000001"), VaeNoteId, "VAE visual note manifest", "artifacts/manifests/vae-visual-note-v1.json", "994aaef22dddd48fd39215dec63ce04ec3fc52dcbb3e124e33407c088983f9eb", "Repository-controlled Sprint 1 manifest."),
-            new ArtifactReference(Guid.Parse("40000000-0000-0000-0000-000000000002"), GanNoteId, "GAN visual note manifest", "artifacts/manifests/gan-visual-note-v1.json", "d5149ce8609adc81f66d7ce248dac236116a92c523098fdaeec72ad6a3ac3034", "Repository-controlled Sprint 1 manifest."),
+            new ArtifactReference(Guid.Parse("40000000-0000-0000-0000-000000000001"), VaeNoteId, "VAE visual note manifest", "artifacts/manifests/vae-visual-note-v1.json", "731ac71de7cd89d5fff8dc71e3ed8c74b3a9421a8cbc8c2fbde387da0d1cf022", "Repository-controlled Sprint 1 manifest."),
+            new ArtifactReference(Guid.Parse("40000000-0000-0000-0000-000000000002"), GanNoteId, "GAN visual note manifest", "artifacts/manifests/gan-visual-note-v1.json", "d305922e1d660808ef91272259c3be71dc4e8fc8e5835258cfb6a8ffa666355e", "Repository-controlled Sprint 1 manifest."),
             new ArtifactReference(Guid.Parse("40000000-0000-0000-0000-000000000003"), DiffusionNoteId, "Diffusion visual note manifest", "artifacts/manifests/diffusion-visual-note-v1.json", "4b488fb278dcee37d9f97bcdabeccfbe6f52de4611eeef017d0ac547a78ffaa2", "Repository-controlled Sprint 1 manifest; executable evidence is deferred.")
         };
 

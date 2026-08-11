@@ -14,6 +14,15 @@ public sealed class ControlApiClient(HttpClient httpClient) : IControlApiClient
     public Task<IReadOnlyList<SafetyNoteResource>> ListSafetyNotesAsync(CancellationToken cancellationToken = default) =>
         GetRequiredAsync<IReadOnlyList<SafetyNoteResource>>("/api/v1/safety-notes", cancellationToken);
 
+    public Task<GanProgressSummaryResource> GetGanProgressSummaryAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<GanProgressSummaryResource>("/api/v1/gan-progress/summary", cancellationToken);
+
+    public Task<IReadOnlyList<GanConceptCardResource>> ListGanConceptCardsAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<IReadOnlyList<GanConceptCardResource>>("/api/v1/gan-progress/concepts", cancellationToken);
+
+    public Task<IReadOnlyList<GanTrainingRunSummaryResource>> ListGanTrainingRunsAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<IReadOnlyList<GanTrainingRunSummaryResource>>("/api/v1/gan-progress/runs", cancellationToken);
+
     public async Task<IReadOnlyList<ModelNoteResource>> ListNotesAsync(
         string? family = null,
         string? query = null,
@@ -32,6 +41,14 @@ public sealed class ControlApiClient(HttpClient httpClient) : IControlApiClient
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<ModelNoteResource>(cancellationToken);
+    }
+
+    public async Task<GanTrainingRunResource?> FindGanTrainingRunAsync(string slug, CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.GetAsync($"/api/v1/gan-progress/runs/{Uri.EscapeDataString(slug)}", cancellationToken);
+        if (response.StatusCode == HttpStatusCode.NotFound) return null;
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<GanTrainingRunResource>(cancellationToken);
     }
 
     private async Task<T> GetRequiredAsync<T>(string uri, CancellationToken cancellationToken)

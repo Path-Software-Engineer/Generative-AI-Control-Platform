@@ -235,6 +235,86 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.ToTable("model_note_stages", (string)null);
                 });
 
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanConceptCard", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("Description").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<int>("DisplayOrder").HasColumnType("integer");
+                    b.Property<string>("InterpretationBoundary").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("Role").IsRequired().HasMaxLength(80).HasColumnType("character varying(80)");
+                    b.Property<string>("Slug").IsRequired().HasMaxLength(96).HasColumnType("character varying(96)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(180).HasColumnType("character varying(180)");
+                    b.Property<string>("TrainingResponsibility").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("Version").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.HasKey("Id");
+                    b.HasIndex("Slug").IsUnique();
+                    b.ToTable("gan_concept_cards", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanEpochSnapshot", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("Caption").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("DiversityNote").IsRequired().HasMaxLength(800).HasColumnType("character varying(800)");
+                    b.Property<int>("Epoch").HasColumnType("integer");
+                    b.Property<bool>("IsReferenceOnly").HasColumnType("boolean");
+                    b.Property<string>("SampleUri").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Sha256").IsRequired().HasMaxLength(64).HasColumnType("character(64)").IsFixedLength();
+                    b.Property<Guid>("TrainingRunId").HasColumnType("uuid");
+                    b.HasKey("Id");
+                    b.HasIndex("TrainingRunId", "Epoch").IsUnique();
+                    b.ToTable("gan_epoch_snapshots", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanFailureMode", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("Evidence").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<bool>("IllustratedInFixture").HasColumnType("boolean");
+                    b.Property<string>("Response").IsRequired().HasMaxLength(1000).HasColumnType("character varying(1000)");
+                    b.Property<string>("Severity").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<string>("Signal").IsRequired().HasMaxLength(800).HasColumnType("character varying(800)");
+                    b.Property<string>("Slug").IsRequired().HasMaxLength(96).HasColumnType("character varying(96)");
+                    b.Property<string>("Title").IsRequired().HasMaxLength(180).HasColumnType("character varying(180)");
+                    b.Property<Guid>("TrainingRunId").HasColumnType("uuid");
+                    b.HasKey("Id");
+                    b.HasIndex("TrainingRunId", "Slug").IsUnique();
+                    b.ToTable("gan_failure_modes", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanLossObservation", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<decimal>("DiscriminatorLoss").HasPrecision(8, 4).HasColumnType("numeric(8,4)");
+                    b.Property<int>("Epoch").HasColumnType("integer");
+                    b.Property<decimal>("GeneratorLoss").HasPrecision(8, 4).HasColumnType("numeric(8,4)");
+                    b.Property<string>("Interpretation").IsRequired().HasMaxLength(800).HasColumnType("character varying(800)");
+                    b.Property<Guid>("TrainingRunId").HasColumnType("uuid");
+                    b.HasKey("Id");
+                    b.HasIndex("TrainingRunId", "Epoch").IsUnique();
+                    b.ToTable("gan_loss_observations", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
+                    b.Property<string>("Architecture").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Dataset").IsRequired().HasMaxLength(240).HasColumnType("character varying(240)");
+                    b.Property<string>("EvidenceBoundary").IsRequired().HasMaxLength(1200).HasColumnType("character varying(1200)");
+                    b.Property<string>("EvidenceKind").IsRequired().HasMaxLength(48).HasColumnType("character varying(48)");
+                    b.Property<int>("LatentDimensions").HasColumnType("integer");
+                    b.Property<string>("Name").IsRequired().HasMaxLength(180).HasColumnType("character varying(180)");
+                    b.Property<DateTimeOffset>("RegisteredAt").HasColumnType("timestamp with time zone");
+                    b.Property<string>("Slug").IsRequired().HasMaxLength(120).HasColumnType("character varying(120)");
+                    b.Property<string>("SourceReference").IsRequired().HasMaxLength(500).HasColumnType("character varying(500)");
+                    b.Property<string>("Status").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.Property<int>("TotalEpochs").HasColumnType("integer");
+                    b.Property<string>("Version").IsRequired().HasMaxLength(32).HasColumnType("character varying(32)");
+                    b.HasKey("Id");
+                    b.HasIndex("Slug").IsUnique();
+                    b.ToTable("gan_training_runs", (string)null);
+                });
+
             modelBuilder.Entity("GenerativeAI.Control.Domain.Safety.SafetyNote", b =>
                 {
                     b.Property<Guid>("Id")
@@ -284,6 +364,36 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.ToTable("safety_notes", (string)null);
                 });
 
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanEpochSnapshot", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", "TrainingRun")
+                        .WithMany("Snapshots")
+                        .HasForeignKey("TrainingRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("TrainingRun");
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanFailureMode", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", "TrainingRun")
+                        .WithMany("FailureModes")
+                        .HasForeignKey("TrainingRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("TrainingRun");
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanLossObservation", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", "TrainingRun")
+                        .WithMany("LossObservations")
+                        .HasForeignKey("TrainingRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                    b.Navigation("TrainingRun");
+                });
+
             modelBuilder.Entity("GenerativeAI.Control.Domain.Catalog.ArtifactReference", b =>
                 {
                     b.HasOne("GenerativeAI.Control.Domain.Catalog.ModelNote", "ModelNote")
@@ -327,6 +437,13 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.Navigation("Artifacts");
 
                     b.Navigation("Stages");
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", b =>
+                {
+                    b.Navigation("FailureModes");
+                    b.Navigation("LossObservations");
+                    b.Navigation("Snapshots");
                 });
 #pragma warning restore 612, 618
         }

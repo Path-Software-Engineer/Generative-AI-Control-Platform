@@ -1,4 +1,4 @@
-name: generative-ai-control-sprint-01
+name: generative-ai-control-platform
 
 services:
   postgres:

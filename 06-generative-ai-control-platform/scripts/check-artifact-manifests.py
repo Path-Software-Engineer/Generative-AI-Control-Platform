@@ -6,9 +6,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
-    "vae-visual-note-v1.json": "994aaef22dddd48fd39215dec63ce04ec3fc52dcbb3e124e33407c088983f9eb",
-    "gan-visual-note-v1.json": "d5149ce8609adc81f66d7ce248dac236116a92c523098fdaeec72ad6a3ac3034",
-    "diffusion-visual-note-v1.json": "4b488fb278dcee37d9f97bcdabeccfbe6f52de4611eeef017d0ac547a78ffaa2",
+    "vae-visual-note-v1.json": "731ac71de7cd89d5fff8dc71e3ed8c74b3a9421a8cbc8c2fbde387da0d1cf022",
+    "gan-visual-note-v1.json": "d305922e1d660808ef91272259c3be71dc4e8fc8e5835258cfb6a8ffa666355e",
+    "diffusion-visual-note-v1.json": (
+        "4b488fb278dcee37d9f97bcdabeccfbe6f52de4611eeef017d0ac547a78ffaa2"
+    ),
+    "gan-progress-reference-run-v1.json": (
+        "c161b82018095c27d23b9e5a1bee5d9736988e798907a62e8fbcf3865c568323"
+    ),
 }
 
 for name, expected_hash in EXPECTED.items():
@@ -19,4 +24,19 @@ for name, expected_hash in EXPECTED.items():
     if actual_hash != expected_hash:
         raise SystemExit(f"Artifact hash mismatch for {name}: {actual_hash}")
 
-print("OK - 3 controlled visual-note manifests match their registered SHA-256 hashes")
+run_manifest_path = ROOT / "artifacts" / "manifests" / "gan-progress-reference-run-v1.json"
+run_manifest = json.loads(run_manifest_path.read_text(encoding="utf-8"))
+for snapshot in run_manifest["snapshots"]:
+    sample_path = (
+        ROOT
+        / "apps"
+        / "web"
+        / "GenerativeAI.Control.Web"
+        / "wwwroot"
+        / snapshot["uri"].removeprefix("/")
+    )
+    actual_hash = hashlib.sha256(sample_path.read_bytes()).hexdigest()
+    if actual_hash != snapshot["sha256"]:
+        raise SystemExit(f"GAN snapshot hash mismatch for {sample_path.name}: {actual_hash}")
+
+print("OK - 4 manifests and 4 GAN reference snapshots match their registered SHA-256 hashes")

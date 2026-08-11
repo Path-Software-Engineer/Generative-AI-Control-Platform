@@ -28,7 +28,7 @@ else
 }
 app.UseStatusCodePagesWithReExecute("/not-found");
 app.UseAntiforgery();
-app.UseStaticFiles();
+app.MapStaticAssets();
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "generative-control-web" }));
 app.MapRazorComponents<App>();
 app.Run();

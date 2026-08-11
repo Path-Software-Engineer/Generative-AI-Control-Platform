@@ -31,7 +31,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def resolve_pointer(document: dict[str, Any], pointer: str) -> Any:
     value: Any = document
-    for token in pointer.removeprefix("#/" ).split("/"):
+    for token in pointer.removeprefix("#/").split("/"):
         value = value[token.replace("~1", "/").replace("~0", "~")]
     return value
 
@@ -45,7 +45,9 @@ def validate_references(value: Any, current_file: Path, root_document: dict[str,
             else:
                 target = (current_file.parent / reference.split("#", 1)[0]).resolve()
                 if not target.is_relative_to(ROOT) or not target.is_file():
-                    raise ContractError(f"Invalid or missing reference {reference} from {current_file}")
+                    raise ContractError(
+                        f"Invalid or missing reference {reference} from {current_file}"
+                    )
                 load_json(target)
         for nested in value.values():
             validate_references(nested, current_file, root_document)
@@ -64,7 +66,12 @@ def resolve_schema(schema: dict[str, Any], schema_file: Path) -> tuple[dict[str,
     return load_json(target), target
 
 
-def validate_instance(instance: Any, schema: dict[str, Any], schema_file: Path, path: str = "$") -> None:
+def validate_instance(
+    instance: Any,
+    schema: dict[str, Any],
+    schema_file: Path,
+    path: str = "$",
+) -> None:
     schema, schema_file = resolve_schema(schema, schema_file)
     for branch in schema.get("allOf", []):
         validate_instance(instance, branch, schema_file, path)
@@ -75,7 +82,7 @@ def validate_instance(instance: Any, schema: dict[str, Any], schema_file: Path, 
         "array": isinstance(instance, list),
         "string": isinstance(instance, str),
         "integer": isinstance(instance, int) and not isinstance(instance, bool),
-        "number": isinstance(instance, (int, float)) and not isinstance(instance, bool),
+        "number": isinstance(instance, int | float) and not isinstance(instance, bool),
         "boolean": isinstance(instance, bool),
     }
     if expected and not type_matches.get(expected, True):
@@ -105,7 +112,9 @@ def validate_instance(instance: Any, schema: dict[str, Any], schema_file: Path, 
         for index, child in enumerate(instance):
             validate_instance(child, schema.get("items", {}), schema_file, f"{path}[{index}]")
     elif isinstance(instance, str):
-        if len(instance) < schema.get("minLength", 0) or len(instance) > schema.get("maxLength", sys.maxsize):
+        minimum_length = schema.get("minLength", 0)
+        maximum_length = schema.get("maxLength", sys.maxsize)
+        if len(instance) < minimum_length or len(instance) > maximum_length:
             raise ContractError(f"{path} has an invalid length")
         pattern = schema.get("pattern")
         if pattern and re.fullmatch(pattern, instance) is None:
@@ -120,8 +129,10 @@ def validate_instance(instance: Any, schema: dict[str, Any], schema_file: Path, 
                 datetime.fromisoformat(instance.replace("Z", "+00:00"))
             except ValueError as exc:
                 raise ContractError(f"{path} is not an ISO-8601 timestamp") from exc
-    elif isinstance(instance, (int, float)) and not isinstance(instance, bool):
-        if instance < schema.get("minimum", instance) or instance > schema.get("maximum", instance):
+    elif isinstance(instance, int | float) and not isinstance(instance, bool):
+        minimum = schema.get("minimum", instance)
+        maximum = schema.get("maximum", instance)
+        if instance < minimum or instance > maximum:
             raise ContractError(f"{path} is outside the allowed range")
 
 
@@ -136,9 +147,13 @@ def main() -> None:
         "/api/v1/model-notes",
         "/api/v1/model-notes/{slug}",
         "/api/v1/safety-notes",
+        "/api/v1/gan-progress/summary",
+        "/api/v1/gan-progress/concepts",
+        "/api/v1/gan-progress/runs",
+        "/api/v1/gan-progress/runs/{slug}",
     }
     if set(openapi.get("paths", {})) != required_paths:
-        raise ContractError("The Sprint 1 HTTP surface differs from the allowlist")
+        raise ContractError("The Sprint 1-2 HTTP surface differs from the allowlist")
     validate_references(openapi, HTTP_CONTRACT, openapi)
     validate_references(asyncapi, MESSAGE_CONTRACT, asyncapi)
     for schema_path in SCHEMA_DIR.glob("*.json"):
@@ -146,9 +161,12 @@ def main() -> None:
         validate_references(schema, schema_path, schema)
 
     requested_schema = SCHEMA_DIR / "generation-job-requested-v1.schema.json"
-    validate_instance(load_json(EXAMPLE_DIR / "generation-job-requested.valid.json"), load_json(requested_schema), requested_schema)
+    requested_contract = load_json(requested_schema)
+    valid_example = load_json(EXAMPLE_DIR / "generation-job-requested.valid.json")
+    invalid_example = load_json(EXAMPLE_DIR / "generation-job-requested.invalid.json")
+    validate_instance(valid_example, requested_contract, requested_schema)
     try:
-        validate_instance(load_json(EXAMPLE_DIR / "generation-job-requested.invalid.json"), load_json(requested_schema), requested_schema)
+        validate_instance(invalid_example, requested_contract, requested_schema)
     except ContractError:
         pass
     else:

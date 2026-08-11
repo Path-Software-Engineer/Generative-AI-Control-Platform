@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0",
+  "runSlug": "gan-geometric-reference-v1",
+  "evidenceKind": "controlled-reference-fixture",
+  "source": "docs/evidence/gan-progress-reference-fixture.md",
+  "boundary": "Pedagogical software evidence only; not a PyTorch training run or convergence claim.",
+  "epochs": [1, 5, 10, 15, 20, 25, 30],
+  "generatorLoss": [1.42, 1.18, 0.96, 0.88, 0.81, 0.78, 0.76],
+  "discriminatorLoss": [0.58, 0.66, 0.79, 0.76, 0.73, 0.75, 0.74],
+  "snapshots": [
+    { "epoch": 1, "uri": "/evidence/gan/epoch-001.svg", "sha256": "19b3725eb305990338427c68442607f154312c1687b1b2a0f440cccaa9552a3a" },
+    { "epoch": 5, "uri": "/evidence/gan/epoch-005.svg", "sha256": "324e11d845804d64d740641110baefd9b68e87ed78abb8bb42892dc2e71868aa" },
+    { "epoch": 15, "uri": "/evidence/gan/epoch-015.svg", "sha256": "f5a59852e37de65b4ce0f6ed6e7d7d5ac4c7c2517cabaa244dcf51a3da4154c8" },
+    { "epoch": 30, "uri": "/evidence/gan/epoch-030.svg", "sha256": "8ef3fe651def3ad391c606c2af40538a841b29311226ab900ff092c46491c6e5" }
+  ]
+}

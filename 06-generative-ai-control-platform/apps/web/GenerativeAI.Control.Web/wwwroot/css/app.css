@@ -172,6 +172,96 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 .state-panel p { margin: 5px 0 0; color: var(--muted); }
 .state-icon, .loading-orbit { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--danger); border-radius: 50%; color: var(--danger); }
 .loading-orbit { border-color: var(--border); border-top-color: var(--mint); animation: spin .9s linear infinite; }
+
+.gan-hero { max-width: 1320px; min-height: 390px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); gap: 64px; align-items: center; }
+.gan-hero h1 { max-width: 920px; margin: 18px 0 22px; font-size: clamp(3.2rem, 6vw, 6.4rem); line-height: .94; letter-spacing: -.07em; }
+.gan-hero h1 span { color: var(--orange); }
+.gan-hero p { max-width: 760px; margin: 0; color: var(--muted); font-size: 1.08rem; line-height: 1.7; }
+.adversarial-mark { position: relative; min-height: 270px; display: grid; grid-template-columns: 1fr auto 1fr; place-items: center; padding: 42px; border: 1px solid #493722; border-radius: 50%; background: radial-gradient(circle, rgb(255 184 107 / .12), transparent 62%); }
+.adversarial-mark::before, .adversarial-mark::after { content: ""; position: absolute; inset: 20%; border: 1px solid #453961; border-radius: 50%; transform: rotate(42deg) scaleY(.48); }
+.adversarial-mark::after { transform: rotate(-42deg) scaleY(.48); }
+.mark-generator, .mark-discriminator { position: relative; z-index: 2; width: 72px; height: 72px; display: grid; place-items: center; border-radius: 22px; color: #090d17; font: 800 1.5rem "IBM Plex Mono", monospace; }
+.mark-generator { background: var(--orange); box-shadow: 0 0 38px rgb(255 184 107 / .24); }
+.mark-discriminator { background: var(--violet); box-shadow: 0 0 38px rgb(167 139 250 / .24); }
+.mark-arrow { position: relative; z-index: 2; color: var(--muted); font-size: 2rem; }
+.gan-evidence-strip strong { color: var(--orange); }
+
+.gan-concept-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.gan-concept-card, .run-board, .loss-chart, .sample-card, .failure-card, .training-report, .loss-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(160deg, var(--surface-raised), var(--surface)); box-shadow: var(--shadow); }
+.gan-concept-card { min-height: 390px; padding: 28px; }
+.gan-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--orange); font: 600 .67rem "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; }
+.gan-card-head code { color: var(--quiet); }
+.gan-concept-card h3, .failure-card h3, .sample-card h3 { margin: 30px 0 14px; font-size: 1.45rem; }
+.gan-concept-card > p { min-height: 74px; color: var(--muted); line-height: 1.6; }
+.gan-concept-card dl, .failure-card dl { display: grid; gap: 18px; margin: 28px 0 0; }
+.gan-concept-card dl div, .failure-card dl div { padding-top: 16px; border-top: 1px solid var(--border-soft); }
+.gan-concept-card dt, .failure-card dt { color: var(--quiet); font-size: .67rem; letter-spacing: .08em; text-transform: uppercase; }
+.gan-concept-card dd, .failure-card dd { margin: 8px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
+
+.run-board { padding: 34px; }
+.run-header { display: flex; align-items: start; justify-content: space-between; gap: 32px; }
+.run-header h2 { margin: 10px 0 12px; font-size: clamp(2rem, 4vw, 3.8rem); letter-spacing: -.045em; }
+.run-header p { margin: 0; color: var(--muted); }
+.run-status-stack { display: grid; justify-items: end; gap: 9px; }
+.status-pill, .fixture-pill { display: inline-flex; padding: 7px 11px; border: 1px solid #3d594f; border-radius: 999px; color: var(--mint); background: #10201f; font: 600 .66rem "IBM Plex Mono", monospace; text-transform: uppercase; }
+.fixture-pill { color: var(--orange); border-color: #5d452a; background: #211a12; }
+.run-metadata { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; margin: 34px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+.run-metadata div { padding: 20px; border-right: 1px solid var(--border); }
+.run-metadata div:last-child { border-right: 0; }
+.run-metadata dt { color: var(--quiet); font-size: .67rem; text-transform: uppercase; letter-spacing: .08em; }
+.run-metadata dd { margin: 9px 0 0; font-size: .82rem; line-height: 1.45; }
+.fixture-boundary { display: grid; grid-template-columns: 44px 1fr; gap: 18px; margin-top: 20px; padding: 22px; border: 1px solid #5d452a; border-radius: 14px; background: #1b160f; }
+.fixture-boundary > span { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--orange); border-radius: 50%; color: var(--orange); font-weight: 800; }
+.fixture-boundary strong { display: block; }
+.fixture-boundary p { margin: 6px 0 0; color: var(--muted); font-size: .83rem; line-height: 1.55; }
+
+.loss-chart { margin: 0; padding: 28px; overflow: hidden; }
+.loss-chart svg { display: block; width: 100%; height: auto; min-height: 250px; }
+.chart-legend { display: flex; justify-content: flex-end; gap: 18px; color: var(--muted); font-size: .72rem; }
+.chart-legend span { display: flex; align-items: center; gap: 7px; }
+.chart-legend i { width: 18px; height: 3px; border-radius: 3px; }
+.legend-generator { background: var(--orange); }
+.legend-discriminator { background: var(--violet); }
+.chart-grid line { stroke: #273043; stroke-width: 1; }
+.loss-line { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.generator-line { stroke: var(--orange); }
+.discriminator-line { stroke: var(--violet); }
+.generator-point { fill: var(--orange); }
+.discriminator-point { fill: var(--violet); }
+.chart-label, .chart-axis-title { fill: var(--quiet); font: 12px "IBM Plex Mono", monospace; }
+.chart-axis-title { font-size: 11px; text-transform: uppercase; }
+.loss-chart figcaption { margin-top: 12px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.loss-table-wrap { margin-top: 20px; overflow-x: auto; border-radius: var(--radius-md); }
+.loss-table { width: 100%; border-collapse: collapse; min-width: 820px; }
+.loss-table caption { padding: 18px 22px; color: var(--quiet); text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.loss-table th, .loss-table td { padding: 16px 22px; border-top: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+.loss-table thead th { color: var(--quiet); font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
+.loss-table tbody th, .loss-table tbody td:nth-child(2), .loss-table tbody td:nth-child(3) { color: var(--text); font-family: "IBM Plex Mono", monospace; font-size: .78rem; }
+.loss-table tbody td:last-child { max-width: 580px; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+
+.sample-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.sample-card { overflow: hidden; }
+.sample-image-wrap { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0a0f19; }
+.sample-image-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sample-image-wrap > span { position: absolute; left: 16px; top: 16px; padding: 6px 9px; border: 1px solid rgb(255 255 255 / .15); border-radius: 999px; color: var(--text); background: rgb(8 11 20 / .78); backdrop-filter: blur(8px); font: 600 .64rem "IBM Plex Mono", monospace; }
+.sample-copy { padding: 24px; }
+.sample-copy h3 { margin-top: 0; }
+.sample-copy p { color: var(--muted); line-height: 1.55; }
+.sample-copy code, .sample-copy strong { display: block; margin-top: 16px; overflow-wrap: anywhere; font-size: .68rem; }
+.sample-copy code { color: var(--mint); }
+.sample-copy strong { color: var(--orange); text-transform: uppercase; letter-spacing: .06em; }
+
+.failure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.failure-card { position: relative; overflow: hidden; padding: 28px; }
+.failure-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--orange); }
+.failure-card.severity-high::before { background: var(--danger); }
+.failure-card.severity-information::before { background: var(--mint); }
+.failure-card .gan-card-head strong { color: var(--quiet); font-size: .63rem; }
+.training-report { display: grid; grid-template-columns: .8fr 1.2fr; gap: 54px; max-width: 1320px; margin: 100px auto 0; padding: 34px; }
+.training-report h2 { margin: 10px 0 0; font-size: 2rem; }
+.training-report ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.training-report li { position: relative; padding: 0 0 14px 24px; color: var(--muted); border-bottom: 1px solid var(--border-soft); line-height: 1.55; }
+.training-report li::before { content: "✓"; position: absolute; left: 0; color: var(--mint); }
 .boot-screen { min-height: 100vh; display: grid; place-content: center; gap: 16px; color: var(--muted); text-align: center; }
 .boot-screen span { width: 44px; height: 44px; margin: auto; border: 2px solid var(--border); border-top-color: var(--mint); border-radius: 50%; animation: spin .9s linear infinite; }
 #blazor-error-ui { display: none; position: fixed; z-index: 200; left: 20px; right: 20px; bottom: 20px; padding: 16px; color: var(--text); border: 1px solid var(--danger); border-radius: 12px; background: #25131a; box-shadow: var(--shadow); }
@@ -192,6 +282,13 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   .family-grid, .notes-grid, .safety-grid { grid-template-columns: repeat(2, 1fr); }
   .boundary-banner { grid-template-columns: 60px 1fr; }
   .boundary-banner p, .boundary-banner .text-link { grid-column: 2; }
+  .gan-hero { grid-template-columns: 1fr; }
+  .adversarial-mark { max-width: 430px; width: 100%; }
+  .gan-concept-grid { grid-template-columns: 1fr 1fr; }
+  .gan-concept-card:last-child { grid-column: 1 / -1; }
+  .run-metadata { grid-template-columns: 1fr 1fr; }
+  .run-metadata div:nth-child(2) { border-right: 0; }
+  .run-metadata div:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
 }
 
 @media (max-width: 720px) {
@@ -199,7 +296,7 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   .sidebar { position: static; width: 100%; height: auto; padding: 14px 18px; border-right: 0; border-bottom: 1px solid var(--border); }
   .brand { justify-content: flex-start; }
   .brand > span:last-child { display: block; }
-  .nav-list { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 14px; }
+  .nav-list { grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 14px; }
   .nav-list a { padding: 10px 4px; }
   .nav-list a span:last-child { display: block; font-size: .64rem; }
   .boundary-card { display: none; }
@@ -227,6 +324,18 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
   .artifact-record > div { grid-template-columns: 1fr; gap: 6px; }
   .comparison-controls { grid-template-columns: 1fr; }
   .comparison-vs { text-align: center; }
+  .gan-hero { min-height: auto; gap: 40px; }
+  .gan-hero h1 { font-size: clamp(2.8rem, 14vw, 4.7rem); }
+  .adversarial-mark { min-height: 230px; padding: 28px; }
+  .gan-concept-grid, .sample-grid, .failure-grid, .training-report { grid-template-columns: 1fr; }
+  .gan-concept-card:last-child { grid-column: auto; }
+  .run-header { display: grid; }
+  .run-status-stack { justify-items: start; }
+  .run-metadata { grid-template-columns: 1fr; }
+  .run-metadata div { border-right: 0; border-bottom: 1px solid var(--border); }
+  .run-metadata div:last-child { border-bottom: 0; }
+  .loss-chart { padding: 16px; }
+  .chart-legend { justify-content: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

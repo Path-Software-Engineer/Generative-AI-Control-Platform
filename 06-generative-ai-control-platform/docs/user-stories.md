@@ -1,4 +1,4 @@
-# Sprint 1 User Stories
+# User Stories
 
 ## US-S1-001 — Explore generative model families
 
@@ -69,3 +69,61 @@
 **Status:** Implemented.
 
 **Evidence:** `GET /api/v1/safety-notes`, `Safety.razor`, `ArtifactReference`, `artifacts/manifests/`.
+
+## Sprint 2 — GAN Training Progress Board
+
+## US-S2-001 — Understand the adversarial responsibilities
+
+**Story:** As a learner, I want to distinguish the generator, discriminator and adversarial loop so that I can interpret the progress board correctly.
+
+**Acceptance criteria:**
+
+- Three ordered concept cards are loaded from the API.
+- Each card separates responsibility from interpretation boundary.
+- No card presents a loss as a universal quality score.
+
+**Status:** Implemented.
+
+**Evidence:** `GET /api/v1/gan-progress/concepts`, `GanConceptCard.razor`.
+
+## US-S2-002 — Review losses and epoch samples together
+
+**Story:** As a technical reviewer, I want one coherent run view so that numeric movement and qualitative evidence are not interpreted in isolation.
+
+**Acceptance criteria:**
+
+- The selected run exposes seven chronologically ordered loss observations.
+- Four epoch plates expose stable repository paths and SHA-256 hashes.
+- The chart, exact-value table and sample gallery use the same API resource.
+
+**Status:** Implemented.
+
+**Evidence:** `GET /api/v1/gan-progress/runs/{slug}`, `GanProgress.razor`, `GanLossChart.razor`, `GanSampleCard.razor`.
+
+## US-S2-003 — Inspect GAN failure modes
+
+**Story:** As a responsible AI reviewer, I want observable signals, available evidence and response guidance separated so that I can challenge an apparently healthy trajectory.
+
+**Acceptance criteria:**
+
+- Four failure modes are attached to the registered run.
+- Every failure card separates signal, evidence and response.
+- The board states whether a mode is illustrated by the fixture or only documented.
+
+**Status:** Implemented.
+
+**Evidence:** `GanFailureMode`, `GanFailureCard.razor`, `GanProgressSeeder.cs`.
+
+## US-S2-004 — Verify the evidence boundary
+
+**Story:** As a reviewer, I want the origin and limitations of the run to remain visible so that I do not confuse a reference fixture with measured training output.
+
+**Acceptance criteria:**
+
+- The run declares `ControlledReferenceFixture` or `ImportedExperiment` explicitly.
+- The current run states that it is not PyTorch output and makes no convergence claim.
+- Four plate hashes and the run manifest fail validation when repository evidence drifts.
+
+**Status:** Implemented.
+
+**Evidence:** `GanEvidenceKind`, `docs/evidence/gan-progress-reference-fixture.md`, `artifacts/manifests/gan-progress-reference-run-v1.json`.

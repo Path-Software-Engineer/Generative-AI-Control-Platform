@@ -1,4 +1,4 @@
-# Sprint 1 Technical Stories
+# Technical Stories
 
 ## TS-S1-001 — Layered .NET catalog
 
@@ -108,3 +108,88 @@
 | TS-S1-006 | US-S1-005 | AsyncAPI, schemas and Python boundary |
 | TS-S1-007 | US-S1-001, US-S1-002, US-S1-005 | Docker Compose and smoke scripts |
 | TS-S1-008 | US-S1-001–US-S1-005 | Root quality gate |
+
+## Sprint 2
+
+## TS-S2-001 — GAN progress bounded context
+
+**Need:** Preserve GAN concepts, run metadata, losses, snapshots and failure modes as one aggregate with explicit invariants.
+
+**Acceptance:** Domain entities reject invalid epochs, losses, hashes and unsupported evidence kinds; no framework package is required by the domain.
+
+**Status:** Implemented.
+
+**Evidence:** `GenerativeAI.Control.Domain/GanProgress/`, `GanTrainingRunTests.cs`.
+
+**User Stories:** US-S2-001, US-S2-002, US-S2-003, US-S2-004.
+
+## TS-S2-002 — Durable GAN evidence registration
+
+**Need:** Make the progress record reproducible across restarts without storing arbitrary model binaries in PostgreSQL.
+
+**Acceptance:** A versioned EF migration creates five GAN tables with unique slugs and run-scoped epoch constraints; the deterministic seed registers 3 concepts, 1 run, 7 losses, 4 snapshots and 4 failure modes.
+
+**Status:** Implemented.
+
+**Evidence:** `GanProgressConfigurations.cs`, `20260811130000_AddGanProgressBoard.cs`, `GanProgressSeeder.cs`.
+
+**User Stories:** US-S2-001, US-S2-002, US-S2-003.
+
+## TS-S2-003 — Versioned read contract
+
+**Need:** Expose GAN evidence without introducing a fake execution lifecycle.
+
+**Acceptance:** Four GET resources are added to the OpenAPI 3.1 allowlist; unknown run slugs return Problem Details; no POST command is exposed.
+
+**Status:** Implemented.
+
+**Evidence:** `Program.cs`, `contracts/http/openapi.json`, `GanProgressQueryServiceTests.cs`.
+
+**User Stories:** US-S2-001, US-S2-002, US-S2-003, US-S2-004.
+
+## TS-S2-004 — API-driven progress board
+
+**Need:** Present the full evidence chain without recomputing or duplicating the registered values in the UI.
+
+**Acceptance:** The Blazor page consumes only `IControlApiClient`; it provides loading and unavailable states, an accessible chart, exact-value table, sample gallery and failure review.
+
+**Status:** Implemented.
+
+**Evidence:** `Pages/GanProgress.razor`, `Components/Gan*.razor`, `GanProgressComponentTests.cs`.
+
+**User Stories:** US-S2-001, US-S2-002, US-S2-003, US-S2-004.
+
+## TS-S2-005 — Fixture provenance and drift detection
+
+**Need:** Keep pedagogical reference evidence visibly distinct from imported experiment evidence.
+
+**Acceptance:** Four 16:9 SVG plates identify themselves as reference fixtures; their hashes and the versioned run manifest are validated; remote or traversing artifact paths are rejected by domain rules.
+
+**Status:** Implemented.
+
+**Evidence:** `wwwroot/evidence/gan/`, `gan-progress-reference-run-v1.json`, `check-artifact-manifests.py`, `ADR-002-controlled-gan-evidence-boundary.md`.
+
+**User Stories:** US-S2-002, US-S2-004.
+
+## TS-S2-006 — Cross-layer Sprint 2 acceptance
+
+**Need:** Detect drift between domain, PostgreSQL, HTTP, Blazor and repository evidence.
+
+**Acceptance:** The root gate covers .NET/Python tests, contracts, manifests, migrations, Compose and Git; the live smoke checks all Sprint 1 resources plus the GAN board and exact Sprint 2 counts.
+
+**Status:** Implemented; execution evidence is recorded in the Sprint 2 review.
+
+**Evidence:** `scripts/run-quality-gate.ps1`, `scripts/smoke-test.ps1`, `docs/sprints/sprint-02-gan-training-progress-board/review.md`.
+
+**User Stories:** US-S2-001, US-S2-002, US-S2-003, US-S2-004.
+
+## Sprint 2 traceability
+
+| Technical Story | User Stories | Primary evidence |
+|---|---|---|
+| TS-S2-001 | US-S2-001–US-S2-004 | GAN progress domain and tests |
+| TS-S2-002 | US-S2-001, US-S2-002, US-S2-003 | EF mappings, migration and seed |
+| TS-S2-003 | US-S2-001–US-S2-004 | OpenAPI and GET endpoints |
+| TS-S2-004 | US-S2-001–US-S2-004 | Blazor board and component tests |
+| TS-S2-005 | US-S2-002, US-S2-004 | SVG plates and hash validation |
+| TS-S2-006 | US-S2-001–US-S2-004 | Root gate and live smoke |

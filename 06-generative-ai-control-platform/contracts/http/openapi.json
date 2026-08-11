@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Generative AI Control Platform Catalog API",
-    "version": "1.0.0",
-    "description": "Read-only Sprint 1 catalog. It exposes editorial evidence and does not execute models or jobs."
+    "title": "Generative AI Control Platform API",
+    "version": "2.0.0",
+    "description": "Read-only Sprint 1 catalog and Sprint 2 GAN progress evidence. It exposes registered evidence and does not execute models or jobs."
   },
   "servers": [{ "url": "http://localhost:5080" }],
   "paths": {
@@ -43,6 +43,34 @@
       "get": {
         "operationId": "listSafetyNotes",
         "responses": { "200": { "description": "Safety notes and remaining boundaries", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/SafetyNote" } } } } } }
+      }
+    },
+    "/api/v1/gan-progress/summary": {
+      "get": {
+        "operationId": "getGanProgressSummary",
+        "responses": { "200": { "description": "Registered GAN progress evidence counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GanProgressSummary" } } } } }
+      }
+    },
+    "/api/v1/gan-progress/concepts": {
+      "get": {
+        "operationId": "listGanConceptCards",
+        "responses": { "200": { "description": "Generator, discriminator and adversarial-loop concepts", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/GanConceptCard" } } } } } }
+      }
+    },
+    "/api/v1/gan-progress/runs": {
+      "get": {
+        "operationId": "listGanTrainingRuns",
+        "responses": { "200": { "description": "Registered GAN progress runs", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/GanTrainingRunSummary" } } } } } }
+      }
+    },
+    "/api/v1/gan-progress/runs/{slug}": {
+      "get": {
+        "operationId": "getGanTrainingRun",
+        "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[a-z0-9-]+$" } }],
+        "responses": {
+          "200": { "description": "Registered GAN run with losses, snapshots and failure modes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GanTrainingRun" } } } },
+          "404": { "description": "Run does not exist", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
       }
     }
   },
@@ -127,6 +155,119 @@
           "limitation": { "type": "string" },
           "severity": { "type": "string", "enum": ["Information", "Caution", "High"] },
           "version": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "GanConceptCard": {
+        "type": "object",
+        "required": ["id", "slug", "role", "title", "description", "trainingResponsibility", "interpretationBoundary", "displayOrder", "version"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "role": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "trainingResponsibility": { "type": "string" },
+          "interpretationBoundary": { "type": "string" },
+          "displayOrder": { "type": "integer", "minimum": 1 },
+          "version": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "GanLossObservation": {
+        "type": "object",
+        "required": ["epoch", "generatorLoss", "discriminatorLoss", "interpretation"],
+        "properties": {
+          "epoch": { "type": "integer", "minimum": 1 },
+          "generatorLoss": { "type": "number", "minimum": 0 },
+          "discriminatorLoss": { "type": "number", "minimum": 0 },
+          "interpretation": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "GanEpochSnapshot": {
+        "type": "object",
+        "required": ["epoch", "sampleUri", "sha256", "caption", "diversityNote", "isReferenceOnly"],
+        "properties": {
+          "epoch": { "type": "integer", "minimum": 1 },
+          "sampleUri": { "type": "string", "pattern": "^/evidence/gan/[a-z0-9][a-z0-9-]*\\.svg$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "caption": { "type": "string" },
+          "diversityNote": { "type": "string" },
+          "isReferenceOnly": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "GanFailureMode": {
+        "type": "object",
+        "required": ["slug", "title", "signal", "evidence", "response", "severity", "illustratedInFixture"],
+        "properties": {
+          "slug": { "type": "string" },
+          "title": { "type": "string" },
+          "signal": { "type": "string" },
+          "evidence": { "type": "string" },
+          "response": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Information", "Caution", "High"] },
+          "illustratedInFixture": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      },
+      "GanTrainingRunSummary": {
+        "type": "object",
+        "required": ["id", "slug", "name", "dataset", "architecture", "latentDimensions", "totalEpochs", "status", "evidenceKind", "version", "registeredAt", "lossObservationCount", "snapshotCount", "failureModeCount"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "dataset": { "type": "string" },
+          "architecture": { "type": "string" },
+          "latentDimensions": { "type": "integer", "minimum": 1 },
+          "totalEpochs": { "type": "integer", "minimum": 1 },
+          "status": { "type": "string", "enum": ["Registered", "Reviewed", "Retired"] },
+          "evidenceKind": { "type": "string", "enum": ["ControlledReferenceFixture", "ImportedExperiment"] },
+          "version": { "type": "string" },
+          "registeredAt": { "type": "string", "format": "date-time" },
+          "lossObservationCount": { "type": "integer", "minimum": 0 },
+          "snapshotCount": { "type": "integer", "minimum": 0 },
+          "failureModeCount": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": false
+      },
+      "GanTrainingRun": {
+        "type": "object",
+        "required": ["id", "slug", "name", "dataset", "architecture", "latentDimensions", "totalEpochs", "status", "evidenceKind", "sourceReference", "evidenceBoundary", "version", "registeredAt", "lossObservations", "snapshots", "failureModes"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "name": { "type": "string" },
+          "dataset": { "type": "string" },
+          "architecture": { "type": "string" },
+          "latentDimensions": { "type": "integer", "minimum": 1 },
+          "totalEpochs": { "type": "integer", "minimum": 1 },
+          "status": { "type": "string", "enum": ["Registered", "Reviewed", "Retired"] },
+          "evidenceKind": { "type": "string", "enum": ["ControlledReferenceFixture", "ImportedExperiment"] },
+          "sourceReference": { "type": "string" },
+          "evidenceBoundary": { "type": "string" },
+          "version": { "type": "string" },
+          "registeredAt": { "type": "string", "format": "date-time" },
+          "lossObservations": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/GanLossObservation" } },
+          "snapshots": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/GanEpochSnapshot" } },
+          "failureModes": { "type": "array", "minItems": 1, "items": { "$ref": "#/components/schemas/GanFailureMode" } }
+        },
+        "additionalProperties": false
+      },
+      "GanProgressSummary": {
+        "type": "object",
+        "required": ["registeredRunCount", "conceptCardCount", "lossObservationCount", "snapshotCount", "failureModeCount", "latestRunSlug", "evidenceKind", "schemaVersion"],
+        "properties": {
+          "registeredRunCount": { "type": "integer", "minimum": 0 },
+          "conceptCardCount": { "type": "integer", "minimum": 0 },
+          "lossObservationCount": { "type": "integer", "minimum": 0 },
+          "snapshotCount": { "type": "integer", "minimum": 0 },
+          "failureModeCount": { "type": "integer", "minimum": 0 },
+          "latestRunSlug": { "type": "string" },
+          "evidenceKind": { "type": "string" },
+          "schemaVersion": { "type": "string", "const": "1.0" }
         },
         "additionalProperties": false
       },

@@ -1,4 +1,5 @@
 using GenerativeAI.Control.Application.Catalog;
+using GenerativeAI.Control.Application.GanProgress;
 using GenerativeAI.Control.Infrastructure;
 using GenerativeAI.Control.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics;
@@ -68,6 +69,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         await dbContext.Database.MigrateAsync();
     }
     await CatalogSeeder.SeedAsync(dbContext);
+    await GanProgressSeeder.SeedAsync(dbContext);
 }
 
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "generative-control-api" }))
@@ -140,6 +142,49 @@ catalog.MapGet("/safety-notes", async (ModelCatalogQueryService service, Cancell
         Results.Ok(await service.ListSafetyNotesAsync(cancellationToken)))
     .WithName("ListSafetyNotes")
     .Produces<IReadOnlyList<SafetyNoteResource>>();
+
+var ganProgress = app.MapGroup("/api/v1/gan-progress").WithTags("GAN progress evidence");
+
+ganProgress.MapGet("/summary", async (GanProgressQueryService service, CancellationToken cancellationToken) =>
+        Results.Ok(await service.GetSummaryAsync(cancellationToken)))
+    .WithName("GetGanProgressSummary")
+    .Produces<GanProgressSummaryResource>();
+
+ganProgress.MapGet("/concepts", async (GanProgressQueryService service, CancellationToken cancellationToken) =>
+        Results.Ok(await service.ListConceptCardsAsync(cancellationToken)))
+    .WithName("ListGanConceptCards")
+    .Produces<IReadOnlyList<GanConceptCardResource>>();
+
+ganProgress.MapGet("/runs", async (GanProgressQueryService service, CancellationToken cancellationToken) =>
+        Results.Ok(await service.ListRunsAsync(cancellationToken)))
+    .WithName("ListGanTrainingRuns")
+    .Produces<IReadOnlyList<GanTrainingRunSummaryResource>>();
+
+ganProgress.MapGet("/runs/{slug}", async (
+        string slug,
+        GanProgressQueryService service,
+        CancellationToken cancellationToken) =>
+    {
+        if (string.IsNullOrWhiteSpace(slug) || slug.Length > 120)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["slug"] = ["Run slug must contain between 1 and 120 characters."]
+            });
+        }
+
+        var run = await service.FindRunAsync(slug, cancellationToken);
+        return run is null
+            ? Results.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Registered GAN progress run not found.",
+                type: "https://generative-control.local/problems/gan-run-not-found",
+                extensions: new Dictionary<string, object?> { ["slug"] = slug, ["schemaVersion"] = "1.0" })
+            : Results.Ok(run);
+    })
+    .WithName("GetGanTrainingRun")
+    .Produces<GanTrainingRunResource>()
+    .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
 app.Run();
 
