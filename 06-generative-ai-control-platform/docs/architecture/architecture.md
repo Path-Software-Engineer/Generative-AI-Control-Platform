@@ -1,18 +1,18 @@
-# Platform architecture through Sprint 2
+# Platform architecture through Sprint 3
 
 ## Product boundary
 
-The platform is a read-only evidence product. Sprint 1 publishes model-family notes; Sprint 2 registers one GAN progress record and lets a reviewer read concepts, losses, epoch plates and failure modes together. The platform does not execute training or inference.
+The platform combines read-only evidence with one governed Sprint 3 write workflow. Sprint 1 publishes model-family notes; Sprint 2 registers one GAN progress record; Sprint 3 persists bounded controls, an allowlisted condition, one immutable reference output and its safety limitation. The platform still does not execute training or inference.
 
 ## Containers
 
 | Container | Responsibility | Explicit exclusions |
 |---|---|---|
-| Blazor Web App | Server-rendered catalog and GAN progress presentation | No SQL, model execution or recomputation of evidence |
-| ASP.NET Core API | Versioned read resources, stable errors, health and query orchestration | No heavy compute and no fake job lifecycle |
-| PostgreSQL | Catalog, GAN progress metadata, loss observations, snapshot registrations, failure modes and audit entries | No checkpoints or arbitrary binary artifacts |
+| Blazor WebAssembly | Static evidence portal plus an interactive, validated conditioned-control form | No SQL, model execution or client-side evidence synthesis |
+| ASP.NET Core API | Versioned reads, idempotent governed replay command, comparison, stable errors and orchestration | No heavy compute, arbitrary adapter loading or generated-media claim |
+| PostgreSQL | Catalog, GAN evidence, conditioned jobs, controls, outputs, safety evaluations and audits | No checkpoints or arbitrary binary artifacts |
 | Repository evidence | Small SVG plates and JSON manifests with SHA-256 integrity | No claim that reference fixtures are model output |
-| Python boundary | Validate future message envelopes against allowlisted types | No broker connection, PyTorch or worker loop through Sprint 2 |
+| Python boundary | Validate message envelopes and resolve one allowlisted adapter | No broker connection, PyTorch or worker loop through Sprint 3 |
 
 ## Layering
 
@@ -22,16 +22,31 @@ Domain <- Application <- Infrastructure <- API
 Blazor Web App -> versioned HTTP --+
 ```
 
-- Domain contains catalog and GAN-progress invariants and has no framework dependencies.
-- Application maps domain entities to immutable read resources.
+- Domain contains catalog, GAN-progress and conditioned-generation invariants and has no framework dependencies.
+- Application maps entities to resources and coordinates the governed replay and comparison use cases.
 - Infrastructure implements PostgreSQL persistence and controlled seeding.
-- API exposes thin GET endpoints and Problem Details.
-- Blazor owns presentation state and an HTTP client, never persistence logic.
+- API exposes thin GET/POST endpoints, idempotency and Problem Details.
+- Blazor owns presentation state and an HTTP client, never persistence or adapter-selection logic.
 
 ## Durable evidence
 
-The first EF migration creates the catalog and audit tables. The Sprint 2 migration adds GAN concepts, runs, losses, epoch snapshots and failure modes. Deterministic seeds publish three visual notes, four safety notes and one controlled GAN reference run. `scripts/check-artifact-manifests.py` validates three catalog manifests plus the GAN run manifest and all four epoch-plate hashes.
+The first EF migration creates the catalog and audit tables. Sprint 2 adds GAN evidence. Sprint 3 adds adapters, condition assets, generation jobs with owned controls, outputs and safety evaluations. Deterministic seeds publish three visual notes, one controlled GAN run and three governed reference replays. `scripts/check-artifact-manifests.py` validates five manifests, four GAN plates and six conditioned plates.
 
 ## Future seams
 
-AsyncAPI and JSON Schema define a compatible future job envelope. They are a design seam, not evidence that RabbitMQ or a worker is operational. Any future execution sprint must introduce outbox/inbox persistence, broker topology, an allowlisted adapter and real worker telemetry as separately reviewed capabilities.
+AsyncAPI and JSON Schema define a compatible execution seam, including the full Sprint 3 control payload. The Python registry rejects unregistered adapters, but it is not evidence that RabbitMQ or a worker loop is operational. Future real execution requires outbox/inbox persistence, broker topology, model-runtime isolation, artifact ingestion and telemetry as separately reviewed capabilities.
+
+## AWS production topology
+
+The deployable topology separates static presentation from request-scoped API execution while preserving one public origin:
+
+```text
+CloudFront
+  |-- private S3 origin -> Blazor WebAssembly
+  `-- signed Lambda Function URL -> ASP.NET Core API
+                                      `-- Neon PostgreSQL over TLS
+```
+
+CloudFront Origin Access Control is the only public path to both origins. API cache behavior is disabled, write requests carry an explicit SHA-256 payload header and the Lambda URL uses `AWS_IAM`. The API retrieves its PostgreSQL connection from AWS Systems Manager Parameter Store at runtime; no secret is compiled into the static client or image.
+
+The Lambda function has no provisioned concurrency and therefore has no always-on application instance. Cold starts are an accepted portfolio-demo tradeoff. S3, CloudFront, ECR, Lambda requests, logs and network transfer remain metered resources, so the topology minimizes idle exposure without claiming an absolute zero invoice.

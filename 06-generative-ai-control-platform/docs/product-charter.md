@@ -1,4 +1,4 @@
-# Product charter through Sprint 2
+# Product charter through Sprint 3
 
 ## Problem
 
@@ -14,15 +14,16 @@ Generative AI demos often collapse conceptual explanation, runtime output and sc
 
 - Sprint 1: the user can explain how VAE, GAN and diffusion flows differ, find the supporting visual note and identify what the note does not prove.
 - Sprint 2: the user can review one GAN progression across concepts, losses, sample plates and failure modes while seeing that the record is a controlled fixture rather than model output.
+- Sprint 3: the user can persist and compare a governed control manifest, registered condition, reference output and explicit safety limitation without mistaking the replay for model inference.
 
 ## Non-goals
 
 - Training or inference.
 - Arbitrary Python execution.
-- Job state, progress, cancellation or retry.
+- Asynchronous job progress, cancellation or retry; Sprint 3 jobs complete synchronously as controlled evidence replays.
 - Live training progress, scientific ranking or production-readiness claims.
 - RabbitMQ, PyTorch, SignalR or large artifact storage.
 
 ## Acceptance signal
 
-The same PostgreSQL-backed evidence is available through API and portal, every artifact is traceable, reference fixtures are explicit, errors are visible, and no control suggests a runtime capability that does not exist.
+The same PostgreSQL-backed evidence is available through API and portal, every artifact is traceable, reference fixtures are explicit, errors are visible, and the conditioned control explicitly states that no model inference occurred.

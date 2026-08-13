@@ -1,4 +1,7 @@
+using Amazon.SimpleSystemsManagement;
+using Amazon.SimpleSystemsManagement.Model;
 using GenerativeAI.Control.Application.Catalog;
+using GenerativeAI.Control.Application.Conditioning;
 using GenerativeAI.Control.Application.GanProgress;
 using GenerativeAI.Control.Infrastructure;
 using GenerativeAI.Control.Infrastructure.Persistence;
@@ -7,6 +10,20 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var databaseParameterName = builder.Configuration["DATABASE_CONNECTION_PARAMETER_NAME"];
+if (!string.IsNullOrWhiteSpace(databaseParameterName))
+{
+    using var parameterStore = new AmazonSimpleSystemsManagementClient();
+    var parameter = await parameterStore.GetParameterAsync(new GetParameterRequest
+    {
+        Name = databaseParameterName,
+        WithDecryption = true
+    });
+    builder.Configuration["ConnectionStrings:ControlDatabase"] =
+        parameter.Parameter.Value ?? throw new InvalidOperationException(
+            "The configured database parameter returned no value.");
+}
 
 builder.Logging.ClearProviders();
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
@@ -50,12 +67,20 @@ app.UseExceptionHandler(exceptionApp =>
             }).ExecuteAsync(context);
     });
 });
-app.UseCors("web");
-
-if (app.Environment.IsDevelopment())
+if (!app.Environment.IsProduction())
 {
-    app.MapOpenApi();
+    app.UseCors("web");
 }
+
+app.UseSwaggerUI(options =>
+{
+    options.RoutePrefix = "swagger";
+    options.SwaggerEndpoint("/openapi/v1.json", "Generative AI Control API v1");
+    options.DocumentTitle = "Generative AI Control API";
+    options.DisplayRequestDuration();
+    options.EnableDeepLinking();
+});
+app.MapOpenApi();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
@@ -70,6 +95,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     }
     await CatalogSeeder.SeedAsync(dbContext);
     await GanProgressSeeder.SeedAsync(dbContext);
+    await ConditionedGenerationSeeder.SeedAsync(dbContext);
 }
 
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "generative-control-api" }))
@@ -186,6 +212,104 @@ ganProgress.MapGet("/runs/{slug}", async (
     .Produces<GanTrainingRunResource>()
     .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
 
+var conditionedGeneration = app.MapGroup("/api/v1/conditioned-generation")
+    .WithTags("Conditioned generation control");
+
+conditionedGeneration.MapGet("/summary", async (
+        ConditionedGenerationQueryService service,
+        CancellationToken cancellationToken) =>
+        Results.Ok(await service.GetSummaryAsync(cancellationToken)))
+    .WithName("GetConditionedGenerationSummary")
+    .Produces<ConditionedGenerationSummaryResource>();
+
+conditionedGeneration.MapGet("/catalog", async (
+        ConditionedGenerationQueryService service,
+        CancellationToken cancellationToken) =>
+        Results.Ok(await service.GetCatalogAsync(cancellationToken)))
+    .WithName("GetConditionedGenerationCatalog")
+    .Produces<ConditionedGenerationCatalogResource>();
+
+conditionedGeneration.MapGet("/jobs", async (
+        ConditionedGenerationQueryService service,
+        CancellationToken cancellationToken) =>
+        Results.Ok(await service.ListJobsAsync(cancellationToken)))
+    .WithName("ListConditionedGenerationJobs")
+    .Produces<IReadOnlyList<GenerationJobResource>>();
+
+conditionedGeneration.MapGet("/jobs/{id:guid}", async (
+        Guid id,
+        ConditionedGenerationQueryService service,
+        CancellationToken cancellationToken) =>
+    {
+        var job = await service.FindJobAsync(id, cancellationToken);
+        return job is null
+            ? Results.Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                title: "Conditioned generation job not found.",
+                type: "https://generative-control.local/problems/generation-job-not-found",
+                extensions: new Dictionary<string, object?> { ["jobId"] = id, ["schemaVersion"] = "1.0" })
+            : Results.Ok(job);
+    })
+    .WithName("GetConditionedGenerationJob")
+    .Produces<GenerationJobResource>()
+    .Produces<ProblemDetails>(StatusCodes.Status404NotFound);
+
+conditionedGeneration.MapPost("/jobs", async (
+        CreateGenerationJobCommand command,
+        [FromHeader(Name = "Idempotency-Key")] string? idempotencyKey,
+        HttpContext context,
+        ConditionedGenerationCommandService service,
+        CancellationToken cancellationToken) =>
+    {
+        if (string.IsNullOrWhiteSpace(idempotencyKey) || idempotencyKey.Trim().Length is < 8 or > 100)
+        {
+            return Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["Idempotency-Key"] = ["Idempotency-Key must contain between 8 and 100 characters."]
+            });
+        }
+
+        try
+        {
+            var correlationId = context.Request.Headers["X-Correlation-ID"].FirstOrDefault()
+                ?? context.TraceIdentifier;
+            var result = await service.CreateAsync(
+                command,
+                idempotencyKey,
+                correlationId,
+                cancellationToken);
+            return result.ReplayedExistingRequest
+                ? Results.Ok(result.Job)
+                : Results.Created($"/api/v1/conditioned-generation/jobs/{result.Job.Id}", result.Job);
+        }
+        catch (ConditionedGenerationException exception)
+        {
+            return ConditionedApiResults.FromException(exception);
+        }
+    })
+    .WithName("CreateConditionedGenerationJob")
+    .Produces<GenerationJobResource>(StatusCodes.Status201Created)
+    .Produces<GenerationJobResource>()
+    .ProducesValidationProblem();
+
+conditionedGeneration.MapPost("/comparisons", async (
+        CreateOutputComparisonCommand command,
+        ConditionedGenerationCommandService service,
+        CancellationToken cancellationToken) =>
+    {
+        try
+        {
+            return Results.Ok(await service.CompareAsync(command, cancellationToken));
+        }
+        catch (ConditionedGenerationException exception)
+        {
+            return ConditionedApiResults.FromException(exception);
+        }
+    })
+    .WithName("CompareConditionedGenerationOutputs")
+    .Produces<OutputComparisonResource>()
+    .ProducesValidationProblem();
+
 app.Run();
 
 public partial class Program;
@@ -194,4 +318,20 @@ internal static partial class ApiLog
 {
     [LoggerMessage(EventId = 1001, Level = LogLevel.Error, Message = "Unhandled request failure for {Path}")]
     public static partial void UnhandledRequest(ILogger logger, string path, Exception? exception);
+}
+
+internal static class ConditionedApiResults
+{
+    public static IResult FromException(ConditionedGenerationException exception) =>
+        exception.Field is null
+            ? Results.Problem(
+                statusCode: StatusCodes.Status422UnprocessableEntity,
+                title: "The conditioned generation request is not valid.",
+                detail: exception.Message,
+                type: $"https://generative-control.local/problems/{exception.Code}",
+                extensions: new Dictionary<string, object?> { ["schemaVersion"] = "1.0" })
+            : Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                [exception.Field] = [exception.Message]
+            });
 }

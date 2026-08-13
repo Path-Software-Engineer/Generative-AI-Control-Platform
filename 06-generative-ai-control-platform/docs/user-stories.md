@@ -127,3 +127,61 @@
 **Status:** Implemented.
 
 **Evidence:** `GanEvidenceKind`, `docs/evidence/gan-progress-reference-fixture.md`, `artifacts/manifests/gan-progress-reference-run-v1.json`.
+
+## Sprint 3 — Conditioned Generation Control Panel
+
+## US-S3-001 — Configure a governed conditioned replay
+
+**Story:** As a technical reviewer, I want to configure bounded generation controls against a registered condition so that the complete request is reviewable without implying that a model ran.
+
+**Acceptance criteria:**
+
+- The form exposes one registered adapter, three condition assets, prompt, negative prompt, seed, steps and guidance.
+- Server-side domain rules reject unknown adapters/assets and values outside published limits.
+- Repeating the same `Idempotency-Key` returns the original persisted job.
+
+**Status:** Implemented.
+
+**Evidence:** `ConditionedGeneration.razor`, `GenerationControl.cs`, `POST /api/v1/conditioned-generation/jobs`.
+
+## US-S3-002 — Inspect reproducibility and provenance
+
+**Story:** As a responsible AI reviewer, I want controls, condition, output, hashes and policy versions together so that the evidence can be reproduced and challenged.
+
+**Acceptance criteria:**
+
+- Every job returns its complete control manifest, adapter/model/policy versions and correlation data.
+- Condition and output URIs are local allowlisted SVG resources with 64-character SHA-256 values.
+- The output is visibly labeled as a controlled reference replay rather than model output.
+
+**Status:** Implemented.
+
+**Evidence:** `ControlManifestCard.razor`, `GenerationOutputCard.razor`, `conditioned-generation-reference-v1.json`.
+
+## US-S3-003 — Compare governed outputs without causal claims
+
+**Story:** As a reviewer, I want to compare two persisted manifests so that I can see exactly which controls and registered artifacts differ.
+
+**Acceptance criteria:**
+
+- Two distinct job IDs are required.
+- The API returns field-level control differences and both registered outputs.
+- The comparison states that it does not prove causality, quality or model behavior.
+
+**Status:** Implemented.
+
+**Evidence:** `POST /api/v1/conditioned-generation/comparisons`, `ConditionedGenerationCommandService.cs`.
+
+## US-S3-004 — Preserve the safety-evaluation boundary
+
+**Story:** As a responsible AI reviewer, I want the performed checks and unperformed checks separated so that allowlist validation is not mistaken for semantic safety.
+
+**Acceptance criteria:**
+
+- Each replay records the criteria version, finding, limitation and evaluation time.
+- Current replays remain `ReviewRequired` because no semantic media-safety or prompt-alignment evaluator runs.
+- UI and API state that no diffusion, ControlNet or LoRA inference occurred.
+
+**Status:** Implemented.
+
+**Evidence:** `SafetyEvaluation.cs`, `ConditionedGenerationCommandService.cs`, `ConditionedGeneration.razor`.

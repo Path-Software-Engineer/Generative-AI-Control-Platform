@@ -235,6 +235,263 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.ToTable("model_note_stages", (string)null);
                 });
 
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.AdapterRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EvidenceBoundary")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)");
+
+                    b.Property<string>("ExecutionMode")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("SourceReference")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("adapter_registrations", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.ConditionAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Uri")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("condition_assets", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.GenerationJob", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AdapterRegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ConditionAssetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EvidenceBoundary")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdapterRegistrationId");
+
+                    b.HasIndex("ConditionAssetId");
+
+                    b.HasIndex("CorrelationId");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique();
+
+                    b.ToTable("generation_jobs", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.GenerationOutput", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Caption")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("EvidenceKind")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.Property<Guid>("GenerationJobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsReferenceOnly")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Provenance")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("character varying(1200)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<string>("Uri")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GenerationJobId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("generation_outputs", (string)null);
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.SafetyEvaluation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CriteriaVersion")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("EvaluatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Finding")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("GenerationJobId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Limitation")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("character varying(48)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GenerationJobId", "CriteriaVersion")
+                        .IsUnique();
+
+                    b.ToTable("safety_evaluations", (string)null);
+                });
+
             modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanConceptCard", b =>
                 {
                     b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uuid");
@@ -364,6 +621,88 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.ToTable("safety_notes", (string)null);
                 });
 
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.GenerationJob", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.Conditioning.AdapterRegistration", "AdapterRegistration")
+                        .WithMany()
+                        .HasForeignKey("AdapterRegistrationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GenerativeAI.Control.Domain.Conditioning.ConditionAsset", "ConditionAsset")
+                        .WithMany()
+                        .HasForeignKey("ConditionAssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsOne("GenerativeAI.Control.Domain.Conditioning.GenerationControl", "Control", b1 =>
+                        {
+                            b1.Property<Guid>("GenerationJobId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<decimal>("GuidanceScale")
+                                .HasPrecision(5, 2)
+                                .HasColumnType("numeric(5,2)")
+                                .HasColumnName("GuidanceScale");
+
+                            b1.Property<string>("NegativePrompt")
+                                .IsRequired()
+                                .HasMaxLength(400)
+                                .HasColumnType("character varying(400)")
+                                .HasColumnName("NegativePrompt");
+
+                            b1.Property<string>("Prompt")
+                                .IsRequired()
+                                .HasMaxLength(400)
+                                .HasColumnType("character varying(400)")
+                                .HasColumnName("Prompt");
+
+                            b1.Property<long>("Seed")
+                                .HasColumnType("bigint")
+                                .HasColumnName("Seed");
+
+                            b1.Property<int>("Steps")
+                                .HasColumnType("integer")
+                                .HasColumnName("Steps");
+
+                            b1.HasKey("GenerationJobId");
+
+                            b1.ToTable("generation_jobs", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("GenerationJobId");
+                        });
+
+                    b.Navigation("AdapterRegistration");
+
+                    b.Navigation("ConditionAsset");
+
+                    b.Navigation("Control")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.GenerationOutput", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.Conditioning.GenerationJob", "GenerationJob")
+                        .WithMany("Outputs")
+                        .HasForeignKey("GenerationJobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GenerationJob");
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.SafetyEvaluation", b =>
+                {
+                    b.HasOne("GenerativeAI.Control.Domain.Conditioning.GenerationJob", "GenerationJob")
+                        .WithMany("SafetyEvaluations")
+                        .HasForeignKey("GenerationJobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GenerationJob");
+                });
+
             modelBuilder.Entity("GenerativeAI.Control.Domain.GanProgress.GanEpochSnapshot", b =>
                 {
                     b.HasOne("GenerativeAI.Control.Domain.GanProgress.GanTrainingRun", "TrainingRun")
@@ -444,6 +783,13 @@ namespace GenerativeAI.Control.Infrastructure.Persistence.Migrations
                     b.Navigation("FailureModes");
                     b.Navigation("LossObservations");
                     b.Navigation("Snapshots");
+                });
+
+            modelBuilder.Entity("GenerativeAI.Control.Domain.Conditioning.GenerationJob", b =>
+                {
+                    b.Navigation("Outputs");
+
+                    b.Navigation("SafetyEvaluations");
                 });
 #pragma warning restore 612, 618
         }

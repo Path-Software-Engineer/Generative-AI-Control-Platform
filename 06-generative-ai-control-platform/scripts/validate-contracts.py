@@ -151,9 +151,14 @@ def main() -> None:
         "/api/v1/gan-progress/concepts",
         "/api/v1/gan-progress/runs",
         "/api/v1/gan-progress/runs/{slug}",
+        "/api/v1/conditioned-generation/summary",
+        "/api/v1/conditioned-generation/catalog",
+        "/api/v1/conditioned-generation/jobs",
+        "/api/v1/conditioned-generation/jobs/{id}",
+        "/api/v1/conditioned-generation/comparisons",
     }
     if set(openapi.get("paths", {})) != required_paths:
-        raise ContractError("The Sprint 1-2 HTTP surface differs from the allowlist")
+        raise ContractError("The Sprint 1-3 HTTP surface differs from the allowlist")
     validate_references(openapi, HTTP_CONTRACT, openapi)
     validate_references(asyncapi, MESSAGE_CONTRACT, asyncapi)
     for schema_path in SCHEMA_DIR.glob("*.json"):
@@ -171,6 +176,18 @@ def main() -> None:
         pass
     else:
         raise ContractError("The invalid message example was accepted")
+
+    requested_v2_schema = SCHEMA_DIR / "generation-job-requested-v2.schema.json"
+    requested_v2_contract = load_json(requested_v2_schema)
+    valid_v2_example = load_json(EXAMPLE_DIR / "generation-job-requested-v2.valid.json")
+    invalid_v2_example = load_json(EXAMPLE_DIR / "generation-job-requested-v2.invalid.json")
+    validate_instance(valid_v2_example, requested_v2_contract, requested_v2_schema)
+    try:
+        validate_instance(invalid_v2_example, requested_v2_contract, requested_v2_schema)
+    except ContractError:
+        pass
+    else:
+        raise ContractError("The invalid conditioned-generation example was accepted")
 
     print("OK - OpenAPI 3.1, AsyncAPI 3.0, JSON Schema references and examples are valid")
 

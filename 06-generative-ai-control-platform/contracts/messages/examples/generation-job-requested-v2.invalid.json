@@ -1,0 +1,20 @@
+{
+  "event_id": "97000000-0000-0000-0000-000000000011",
+  "message_type": "generation.job.requested.v2",
+  "schema_version": "1.0",
+  "occurred_at": "2026-08-11T19:30:00Z",
+  "correlation_id": "97000000-0000-0000-0000-000000000012",
+  "causation_id": "97000000-0000-0000-0000-000000000013",
+  "job_id": "97000000-0000-0000-0000-000000000014",
+  "attempt": 1,
+  "payload": {
+    "adapter_slug": "download-any-model",
+    "condition_asset_slug": "arbitrary-upload",
+    "prompt": "x",
+    "negative_prompt": "",
+    "seed": -1,
+    "steps": 500,
+    "guidance_scale": 99,
+    "requested_by": "portfolio-demo"
+  }
+}

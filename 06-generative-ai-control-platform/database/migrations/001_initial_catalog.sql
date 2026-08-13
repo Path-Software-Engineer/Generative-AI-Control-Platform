@@ -313,4 +313,168 @@ BEGIN
     VALUES ('20260811130000_AddGanProgressBoard', '9.0.4');
     END IF;
 END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE TABLE adapter_registrations (
+        "Id" uuid NOT NULL,
+        "Slug" character varying(120) NOT NULL,
+        "Name" character varying(180) NOT NULL,
+        "ExecutionMode" character varying(48) NOT NULL,
+        "ModelVersion" character varying(64) NOT NULL,
+        "PolicyVersion" character varying(64) NOT NULL,
+        "SourceReference" character varying(500) NOT NULL,
+        "EvidenceBoundary" character varying(1200) NOT NULL,
+        "IsEnabled" boolean NOT NULL,
+        CONSTRAINT "PK_adapter_registrations" PRIMARY KEY ("Id")
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE TABLE condition_assets (
+        "Id" uuid NOT NULL,
+        "Slug" character varying(120) NOT NULL,
+        "Label" character varying(180) NOT NULL,
+        "Kind" character varying(32) NOT NULL,
+        "Uri" character varying(500) NOT NULL,
+        "Sha256" character(64) NOT NULL,
+        "Provenance" character varying(1000) NOT NULL,
+        "Version" character varying(32) NOT NULL,
+        "Width" integer NOT NULL,
+        "Height" integer NOT NULL,
+        CONSTRAINT "PK_condition_assets" PRIMARY KEY ("Id")
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE TABLE generation_jobs (
+        "Id" uuid NOT NULL,
+        "AdapterRegistrationId" uuid NOT NULL,
+        "ConditionAssetId" uuid NOT NULL,
+        "Prompt" character varying(400) NOT NULL,
+        "NegativePrompt" character varying(400) NOT NULL,
+        "Seed" bigint NOT NULL,
+        "Steps" integer NOT NULL,
+        "GuidanceScale" numeric(5,2) NOT NULL,
+        "IdempotencyKey" character varying(100) NOT NULL,
+        "CorrelationId" character varying(160) NOT NULL,
+        "Attempt" integer NOT NULL,
+        "Status" character varying(32) NOT NULL,
+        "CreatedAt" timestamp with time zone NOT NULL,
+        "CompletedAt" timestamp with time zone,
+        "EvidenceBoundary" character varying(1200) NOT NULL,
+        "Version" character varying(32) NOT NULL,
+        CONSTRAINT "PK_generation_jobs" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_generation_jobs_adapter_registrations_AdapterRegistrationId" FOREIGN KEY ("AdapterRegistrationId") REFERENCES adapter_registrations ("Id") ON DELETE RESTRICT,
+        CONSTRAINT "FK_generation_jobs_condition_assets_ConditionAssetId" FOREIGN KEY ("ConditionAssetId") REFERENCES condition_assets ("Id") ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE TABLE generation_outputs (
+        "Id" uuid NOT NULL,
+        "GenerationJobId" uuid NOT NULL,
+        "Position" integer NOT NULL,
+        "Uri" character varying(500) NOT NULL,
+        "Sha256" character(64) NOT NULL,
+        "Caption" character varying(500) NOT NULL,
+        "Provenance" character varying(1200) NOT NULL,
+        "EvidenceKind" character varying(48) NOT NULL,
+        "IsReferenceOnly" boolean NOT NULL,
+        CONSTRAINT "PK_generation_outputs" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_generation_outputs_generation_jobs_GenerationJobId" FOREIGN KEY ("GenerationJobId") REFERENCES generation_jobs ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE TABLE safety_evaluations (
+        "Id" uuid NOT NULL,
+        "GenerationJobId" uuid NOT NULL,
+        "Outcome" character varying(48) NOT NULL,
+        "CriteriaVersion" character varying(64) NOT NULL,
+        "Finding" character varying(1000) NOT NULL,
+        "Limitation" character varying(1000) NOT NULL,
+        "EvaluatedAt" timestamp with time zone NOT NULL,
+        CONSTRAINT "PK_safety_evaluations" PRIMARY KEY ("Id"),
+        CONSTRAINT "FK_safety_evaluations_generation_jobs_GenerationJobId" FOREIGN KEY ("GenerationJobId") REFERENCES generation_jobs ("Id") ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE UNIQUE INDEX "IX_adapter_registrations_Slug" ON adapter_registrations ("Slug");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE UNIQUE INDEX "IX_condition_assets_Slug" ON condition_assets ("Slug");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE INDEX "IX_generation_jobs_AdapterRegistrationId" ON generation_jobs ("AdapterRegistrationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE INDEX "IX_generation_jobs_ConditionAssetId" ON generation_jobs ("ConditionAssetId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE INDEX "IX_generation_jobs_CorrelationId" ON generation_jobs ("CorrelationId");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE UNIQUE INDEX "IX_generation_jobs_IdempotencyKey" ON generation_jobs ("IdempotencyKey");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE UNIQUE INDEX "IX_generation_outputs_GenerationJobId_Position" ON generation_outputs ("GenerationJobId", "Position");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    CREATE UNIQUE INDEX "IX_safety_evaluations_GenerationJobId_CriteriaVersion" ON safety_evaluations ("GenerationJobId", "CriteriaVersion");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260811190000_AddConditionedGenerationControlPanel') THEN
+    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    VALUES ('20260811190000_AddConditionedGenerationControlPanel', '9.0.4');
+    END IF;
+END $EF$;
 COMMIT;

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+  <title id="title">Registered pose-map condition</title>
+  <desc id="description">A violet articulated pose map framed by two orbital guides.</desc>
+  <rect width="960" height="540" fill="#080b14"/>
+  <g fill="none" stroke="#a78bfa" stroke-width="10" stroke-linecap="round">
+    <circle cx="480" cy="120" r="34"/>
+    <path d="M480 155v146M480 205L355 270M480 205l127 65M480 300L390 433M480 300l104 133"/>
+  </g>
+  <g fill="#72d6c9">
+    <circle cx="480" cy="205" r="11"/><circle cx="355" cy="270" r="11"/><circle cx="607" cy="270" r="11"/>
+    <circle cx="480" cy="300" r="11"/><circle cx="390" cy="433" r="11"/><circle cx="584" cy="433" r="11"/>
+  </g>
+  <g fill="none" stroke="#263043" stroke-width="3">
+    <ellipse cx="480" cy="270" rx="270" ry="112" transform="rotate(18 480 270)"/>
+    <ellipse cx="480" cy="270" rx="270" ry="112" transform="rotate(-18 480 270)"/>
+  </g>
+</svg>

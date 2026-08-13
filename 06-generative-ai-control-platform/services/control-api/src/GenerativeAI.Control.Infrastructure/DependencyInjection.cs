@@ -1,5 +1,7 @@
 using GenerativeAI.Control.Application.Catalog;
+using GenerativeAI.Control.Application.Conditioning;
 using GenerativeAI.Control.Application.GanProgress;
+using GenerativeAI.Control.Infrastructure.Conditioning;
 using GenerativeAI.Control.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +23,10 @@ public static class DependencyInjection
         services.AddScoped<ModelCatalogQueryService>();
         services.AddScoped<IGanProgressRepository, PostgresGanProgressRepository>();
         services.AddScoped<GanProgressQueryService>();
+        services.AddScoped<IConditionedGenerationRepository, PostgresConditionedGenerationRepository>();
+        services.AddScoped<IControlledReplaySelector, RegisteredEvidenceReplaySelector>();
+        services.AddScoped<ConditionedGenerationQueryService>();
+        services.AddScoped<ConditionedGenerationCommandService>();
         return services;
     }
 }

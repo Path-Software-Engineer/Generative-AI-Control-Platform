@@ -1,2 +1,2 @@
 # The boundary intentionally uses the Python 3.12 standard library only.
-# PyTorch, RabbitMQ clients and model adapters are not activated through Sprint 2.
+# PyTorch and RabbitMQ clients are not activated. Sprint 3 registers only a non-computational replay adapter.

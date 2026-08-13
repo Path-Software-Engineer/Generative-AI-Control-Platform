@@ -11,4 +11,9 @@ public interface IControlApiClient
     Task<IReadOnlyList<GanConceptCardResource>> ListGanConceptCardsAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<GanTrainingRunSummaryResource>> ListGanTrainingRunsAsync(CancellationToken cancellationToken = default);
     Task<GanTrainingRunResource?> FindGanTrainingRunAsync(string slug, CancellationToken cancellationToken = default);
+    Task<ConditionedGenerationSummaryResource> GetConditionedGenerationSummaryAsync(CancellationToken cancellationToken = default);
+    Task<ConditionedGenerationCatalogResource> GetConditionedGenerationCatalogAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GenerationJobResource>> ListConditionedGenerationJobsAsync(CancellationToken cancellationToken = default);
+    Task<GenerationJobResource> CreateConditionedGenerationJobAsync(CreateGenerationJobRequest request, string idempotencyKey, CancellationToken cancellationToken = default);
+    Task<OutputComparisonResource> CompareConditionedGenerationOutputsAsync(CreateOutputComparisonRequest request, CancellationToken cancellationToken = default);
 }

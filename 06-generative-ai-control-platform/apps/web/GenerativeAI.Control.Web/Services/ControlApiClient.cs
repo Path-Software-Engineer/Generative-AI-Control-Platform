@@ -23,6 +23,45 @@ public sealed class ControlApiClient(HttpClient httpClient) : IControlApiClient
     public Task<IReadOnlyList<GanTrainingRunSummaryResource>> ListGanTrainingRunsAsync(CancellationToken cancellationToken = default) =>
         GetRequiredAsync<IReadOnlyList<GanTrainingRunSummaryResource>>("/api/v1/gan-progress/runs", cancellationToken);
 
+    public Task<ConditionedGenerationSummaryResource> GetConditionedGenerationSummaryAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<ConditionedGenerationSummaryResource>("/api/v1/conditioned-generation/summary", cancellationToken);
+
+    public Task<ConditionedGenerationCatalogResource> GetConditionedGenerationCatalogAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<ConditionedGenerationCatalogResource>("/api/v1/conditioned-generation/catalog", cancellationToken);
+
+    public Task<IReadOnlyList<GenerationJobResource>> ListConditionedGenerationJobsAsync(CancellationToken cancellationToken = default) =>
+        GetRequiredAsync<IReadOnlyList<GenerationJobResource>>("/api/v1/conditioned-generation/jobs", cancellationToken);
+
+    public async Task<GenerationJobResource> CreateConditionedGenerationJobAsync(
+        CreateGenerationJobRequest request,
+        string idempotencyKey,
+        CancellationToken cancellationToken = default)
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, "/api/v1/conditioned-generation/jobs")
+        {
+            Content = JsonContent.Create(request)
+        };
+        message.Headers.Add("Idempotency-Key", idempotencyKey);
+        message.Headers.Add("X-Correlation-ID", $"web-{Guid.NewGuid():N}");
+        using var response = await httpClient.SendAsync(message, cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<GenerationJobResource>(cancellationToken)
+            ?? throw new InvalidOperationException("The API returned an empty generation job resource.");
+    }
+
+    public async Task<OutputComparisonResource> CompareConditionedGenerationOutputsAsync(
+        CreateOutputComparisonRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync(
+            "/api/v1/conditioned-generation/comparisons",
+            request,
+            cancellationToken);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<OutputComparisonResource>(cancellationToken)
+            ?? throw new InvalidOperationException("The API returned an empty output comparison resource.");
+    }
+
     public async Task<IReadOnlyList<ModelNoteResource>> ListNotesAsync(
         string? family = null,
         string? query = null,

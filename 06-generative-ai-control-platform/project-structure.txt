@@ -1,20 +1,21 @@
 06-generative-ai-control-platform/
 |-- .config/dotnet-tools.json                    Pinned EF Core CLI tool manifest
-|-- apps/web/GenerativeAI.Control.Web/        Blazor catalog and GAN progress presentation
-|   `-- wwwroot/evidence/gan/                  Hashed 16:9 reference-fixture plates
+|-- apps/web/GenerativeAI.Control.Web/        Blazor catalog, GAN board and conditioned control panel
+|   `-- wwwroot/evidence/                      Hashed GAN and conditioned 16:9 reference plates
 |-- services/control-api/src/
 |   |-- GenerativeAI.Control.Domain/          Entities and invariants
 |   |-- GenerativeAI.Control.Application/     Query services and resources
 |   |-- GenerativeAI.Control.Infrastructure/  EF Core, PostgreSQL and migrations
 |   `-- GenerativeAI.Control.Api/             Versioned HTTP interface
-|-- workers/generative-worker/                Inactive Python boundary + pinned validation tools
+|-- workers/generative-worker/                Inactive Python boundary + allowlisted adapter registry
 |-- contracts/http/                           OpenAPI 3.1
 |-- contracts/messages/                       AsyncAPI 3.0 and JSON Schema
 |-- database/migrations/                      Generated idempotent SQL evidence
-|-- artifacts/manifests/                      Hashed catalog and GAN evidence manifests
+|-- artifacts/manifests/                      Hashed catalog, GAN and conditioned evidence manifests
 |-- docs/                                     Architecture, stories, security and per-sprint evidence
 |-- tests/dotnet/                             Domain, application and component tests
-|-- infra/docker/                             Multi-stage API and portal images
+|-- infra/docker/                             Local multi-stage API and portal images
+|-- infra/aws/                                CloudFront, private S3, Lambda, ECR, SSM and Neon package
 |-- scripts/                                  Setup, run, smoke and quality gates
 |-- compose.yaml                              PostgreSQL + API + portal platform topology
 `-- GenerativeAIControlPlatform.slnx          .NET solution entrypoint

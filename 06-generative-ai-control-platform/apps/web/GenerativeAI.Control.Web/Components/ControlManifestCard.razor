@@ -1,0 +1,35 @@
+<article class="control-manifest-card">
+    <header>
+        <div><span class="eyebrow">Reproducibility package</span><h3>@Job.ConditionAsset.Label</h3></div>
+        <span class="status-pill">@Job.Status</span>
+    </header>
+    <dl class="control-manifest-grid">
+        <div><dt>Job</dt><dd><code>@Job.Id.ToString()[..12]</code></dd></div>
+        <div><dt>Correlation</dt><dd><code>@Job.CorrelationId</code></dd></div>
+        <div><dt>Adapter</dt><dd>@Job.Adapter.Slug</dd></div>
+        <div><dt>Condition</dt><dd>@Job.ConditionAsset.Kind</dd></div>
+        <div><dt>Condition digest</dt><dd><code>sha256:@Job.ConditionAsset.Sha256[..12]</code></dd></div>
+        <div><dt>Seed</dt><dd>@Job.Control.Seed</dd></div>
+        <div><dt>Steps</dt><dd>@Job.Control.Steps</dd></div>
+        <div><dt>Guidance</dt><dd>@Job.Control.GuidanceScale.ToString("0.0")</dd></div>
+        <div><dt>Policy</dt><dd>@Job.Adapter.PolicyVersion</dd></div>
+    </dl>
+    <div class="manifest-prompt"><span>Prompt</span><p>@Job.Control.Prompt</p></div>
+    <div class="manifest-prompt"><span>Negative prompt</span><p>@(string.IsNullOrWhiteSpace(Job.Control.NegativePrompt) ? "None recorded" : Job.Control.NegativePrompt)</p></div>
+    @foreach (var evaluation in Job.SafetyEvaluations)
+    {
+        <div class="manifest-evaluation">
+            <span>@SplitPascalCase(evaluation.Outcome)</span>
+            <p>@evaluation.Finding</p>
+            <small>@evaluation.Limitation</small>
+        </div>
+    }
+    <p class="manifest-boundary">@Job.EvidenceBoundary</p>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GenerationJobResource Job { get; set; } = null!;
+
+    private static string SplitPascalCase(string value) =>
+        string.Concat(value.Select((character, index) => index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()));
+}

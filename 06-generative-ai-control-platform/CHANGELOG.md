@@ -1,5 +1,26 @@
 # Changelog
 
+## [v1.0.0-generative-ai-control-platform] - 2026-08-13
+
+### Added
+
+- Conditioned-generation bounded context for adapters, assets, controls, jobs, outputs and safety evaluations.
+- Idempotent PostgreSQL workflow with auditable `ControlledEvidenceReplay` semantics.
+- Five versioned `/api/v1/conditioned-generation` API resources, including governed creation and comparison.
+- Interactive Blazor control panel for prompt, negative prompt, seed, steps, guidance and registered conditions.
+- Three condition plates, three paired output plates and a manifest with SHA-256 drift checks.
+- Version 2 conditioned-request schema and a Python allowlisted adapter registry.
+- Domain, application, component, worker, contract and live smoke coverage for Sprint 3.
+- Scale-to-zero AWS package with CloudFront, private S3, Lambda, Neon PostgreSQL, SSM secrets, ECR retention and remote inventory/smoke checks.
+- Interactive Swagger UI backed by the ASP.NET Core OpenAPI 3.1 document through the same CloudFront boundary.
+
+### Evidence boundary
+
+- The current adapter selects an immutable repository-authored reference plate; no model inference occurs.
+- Prompt alignment, visual quality and semantic safety are not evaluated.
+- Every replay remains `ReviewRequired` and no arbitrary model, adapter or upload can enter the workflow.
+- RabbitMQ, GPU workers, real diffusion/ControlNet/LoRA execution and production readiness are not claimed.
+
 ## [v0.2.0-sprint-02-gan-training-progress-board] - 2026-08-11
 
 ### Added

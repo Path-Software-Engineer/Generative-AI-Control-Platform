@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+  <title id="title">Controlled reference output for the depth-map condition</title>
+  <desc id="description">A layered abstract landscape rendered as immutable reference evidence.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#161d31"/><stop offset="1" stop-color="#402c57"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#72d6c9"/><stop offset="1" stop-color="#4b8bf4"/></linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="725" cy="118" r="68" fill="#ffb86b" opacity=".86"/>
+  <path d="M0 372L170 245 344 328 530 150 704 270 960 102V540H0Z" fill="#1c2740"/>
+  <path d="M0 430L192 321 360 390 548 238 712 337 960 202V540H0Z" fill="#2b4661"/>
+  <path d="M0 478L212 398 384 445 566 330 748 394 960 306V540H0Z" fill="#406f79"/>
+  <path d="M0 512L224 462 408 493 590 427 770 463 960 408V540H0Z" fill="url(#front)"/>
+</svg>

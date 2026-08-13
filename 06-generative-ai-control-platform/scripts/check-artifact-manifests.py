@@ -14,6 +14,9 @@ EXPECTED = {
     "gan-progress-reference-run-v1.json": (
         "c161b82018095c27d23b9e5a1bee5d9736988e798907a62e8fbcf3865c568323"
     ),
+    "conditioned-generation-reference-v1.json": (
+        "14e915b80f5bddcc07b192d88a3da7a23c55494a37ae8e778f98c035da08b6bc"
+    ),
 }
 
 for name, expected_hash in EXPECTED.items():
@@ -39,4 +42,25 @@ for snapshot in run_manifest["snapshots"]:
     if actual_hash != snapshot["sha256"]:
         raise SystemExit(f"GAN snapshot hash mismatch for {sample_path.name}: {actual_hash}")
 
-print("OK - 4 manifests and 4 GAN reference snapshots match their registered SHA-256 hashes")
+conditioned_path = ROOT / "artifacts" / "manifests" / "conditioned-generation-reference-v1.json"
+conditioned_manifest = json.loads(conditioned_path.read_text(encoding="utf-8"))
+for pair in conditioned_manifest["pairs"]:
+    for uri_key, hash_key in (
+        ("conditionUri", "conditionSha256"),
+        ("outputUri", "outputSha256"),
+    ):
+        evidence_path = (
+            ROOT
+            / "apps"
+            / "web"
+            / "GenerativeAI.Control.Web"
+            / "wwwroot"
+            / pair[uri_key].removeprefix("/")
+        )
+        actual_hash = hashlib.sha256(evidence_path.read_bytes()).hexdigest()
+        if actual_hash != pair[hash_key]:
+            raise SystemExit(
+                f"Conditioned evidence hash mismatch for {evidence_path.name}: {actual_hash}"
+            )
+
+print("OK - 5 manifests, 4 GAN snapshots and 6 conditioned plates match registered hashes")

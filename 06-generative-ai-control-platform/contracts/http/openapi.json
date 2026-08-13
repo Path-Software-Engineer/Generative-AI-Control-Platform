@@ -3,7 +3,7 @@
   "info": {
     "title": "Generative AI Control Platform API",
     "version": "2.0.0",
-    "description": "Read-only Sprint 1 catalog and Sprint 2 GAN progress evidence. It exposes registered evidence and does not execute models or jobs."
+    "description": "Sprint 1-3 control-plane API. Conditioned-generation writes persist governed evidence replays; they do not execute a generative model."
   },
   "servers": [{ "url": "http://localhost:5080" }],
   "paths": {
@@ -70,6 +70,57 @@
         "responses": {
           "200": { "description": "Registered GAN run with losses, snapshots and failure modes", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GanTrainingRun" } } } },
           "404": { "description": "Run does not exist", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
+      }
+    },
+    "/api/v1/conditioned-generation/summary": {
+      "get": {
+        "operationId": "getConditionedGenerationSummary",
+        "responses": { "200": { "description": "Governed replay counts", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConditionedGenerationSummary" } } } } }
+      }
+    },
+    "/api/v1/conditioned-generation/catalog": {
+      "get": {
+        "operationId": "getConditionedGenerationCatalog",
+        "responses": { "200": { "description": "Registered adapters, condition assets and control limits", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConditionedGenerationCatalog" } } } } }
+      }
+    },
+    "/api/v1/conditioned-generation/jobs": {
+      "get": {
+        "operationId": "listConditionedGenerationJobs",
+        "responses": { "200": { "description": "Persisted governed replay jobs", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/GenerationJob" } } } } } }
+      },
+      "post": {
+        "operationId": "createConditionedGenerationJob",
+        "parameters": [
+          { "name": "Idempotency-Key", "in": "header", "required": true, "schema": { "type": "string", "minLength": 8, "maxLength": 100 } },
+          { "name": "X-Correlation-ID", "in": "header", "required": false, "schema": { "type": "string", "maxLength": 160 } }
+        ],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateGenerationJob" } } } },
+        "responses": {
+          "200": { "description": "Idempotent replay of the existing job", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GenerationJob" } } } },
+          "201": { "description": "Governed replay persisted", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GenerationJob" } } } },
+          "422": { "description": "Control or allowlist validation failed", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
+      }
+    },
+    "/api/v1/conditioned-generation/jobs/{id}": {
+      "get": {
+        "operationId": "getConditionedGenerationJob",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Persisted governed replay job", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/GenerationJob" } } } },
+          "404": { "description": "Job not found", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
+        }
+      }
+    },
+    "/api/v1/conditioned-generation/comparisons": {
+      "post": {
+        "operationId": "compareConditionedGenerationOutputs",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateOutputComparison" } } } },
+        "responses": {
+          "200": { "description": "Control and registered-output comparison", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OutputComparison" } } } },
+          "422": { "description": "Comparison validation failed", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/Problem" } } } }
         }
       }
     }
@@ -267,6 +318,163 @@
           "failureModeCount": { "type": "integer", "minimum": 0 },
           "latestRunSlug": { "type": "string" },
           "evidenceKind": { "type": "string" },
+          "schemaVersion": { "type": "string", "const": "1.0" }
+        },
+        "additionalProperties": false
+      },
+      "AdapterRegistration": {
+        "type": "object",
+        "required": ["id", "slug", "name", "executionMode", "modelVersion", "policyVersion", "sourceReference", "evidenceBoundary"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string", "const": "controlled-evidence-replay-v1" },
+          "name": { "type": "string" },
+          "executionMode": { "type": "string", "const": "ControlledEvidenceReplay" },
+          "modelVersion": { "type": "string" },
+          "policyVersion": { "type": "string" },
+          "sourceReference": { "type": "string" },
+          "evidenceBoundary": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "ConditionAsset": {
+        "type": "object",
+        "required": ["id", "slug", "label", "kind", "uri", "sha256", "provenance", "version", "width", "height"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string", "enum": ["edge-arch", "depth-terrace", "pose-orbit"] },
+          "label": { "type": "string" },
+          "kind": { "type": "string", "enum": ["EdgeMap", "DepthMap", "PoseMap"] },
+          "uri": { "type": "string", "pattern": "^/evidence/conditioned/condition-[a-z0-9-]+\\.svg$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "provenance": { "type": "string" },
+          "version": { "type": "string" },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 }
+        },
+        "additionalProperties": false
+      },
+      "GenerationControl": {
+        "type": "object",
+        "required": ["prompt", "negativePrompt", "seed", "steps", "guidanceScale"],
+        "properties": {
+          "prompt": { "type": "string", "minLength": 3, "maxLength": 400 },
+          "negativePrompt": { "type": "string", "maxLength": 400 },
+          "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "steps": { "type": "integer", "minimum": 1, "maximum": 50 },
+          "guidanceScale": { "type": "number", "minimum": 0, "maximum": 20 }
+        },
+        "additionalProperties": false
+      },
+      "GenerationOutput": {
+        "type": "object",
+        "required": ["id", "position", "uri", "sha256", "caption", "provenance", "evidenceKind", "isReferenceOnly"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "position": { "type": "integer", "minimum": 1 },
+          "uri": { "type": "string", "pattern": "^/evidence/conditioned/output-[a-z0-9-]+\\.svg$" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "caption": { "type": "string" },
+          "provenance": { "type": "string" },
+          "evidenceKind": { "type": "string", "const": "ControlledReferenceFixture" },
+          "isReferenceOnly": { "type": "boolean", "const": true }
+        },
+        "additionalProperties": false
+      },
+      "SafetyEvaluation": {
+        "type": "object",
+        "required": ["id", "outcome", "criteriaVersion", "finding", "limitation", "evaluatedAt"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "outcome": { "type": "string", "enum": ["ReviewRequired", "AcceptedForControlledEvidence", "Rejected"] },
+          "criteriaVersion": { "type": "string" },
+          "finding": { "type": "string" },
+          "limitation": { "type": "string" },
+          "evaluatedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      },
+      "GenerationJob": {
+        "type": "object",
+        "required": ["id", "status", "attempt", "createdAt", "correlationId", "evidenceBoundary", "version", "adapter", "conditionAsset", "control", "outputs", "safetyEvaluations"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "enum": ["Validated", "Succeeded", "Cancelled"] },
+          "attempt": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "completedAt": { "type": ["string", "null"], "format": "date-time" },
+          "correlationId": { "type": "string" },
+          "evidenceBoundary": { "type": "string" },
+          "version": { "type": "string" },
+          "adapter": { "$ref": "#/components/schemas/AdapterRegistration" },
+          "conditionAsset": { "$ref": "#/components/schemas/ConditionAsset" },
+          "control": { "$ref": "#/components/schemas/GenerationControl" },
+          "outputs": { "type": "array", "items": { "$ref": "#/components/schemas/GenerationOutput" } },
+          "safetyEvaluations": { "type": "array", "items": { "$ref": "#/components/schemas/SafetyEvaluation" } }
+        },
+        "additionalProperties": false
+      },
+      "ConditionedGenerationSummary": {
+        "type": "object",
+        "required": ["enabledAdapterCount", "conditionAssetCount", "registeredJobCount", "outputCount", "safetyEvaluationCount", "executionMode", "schemaVersion"],
+        "properties": {
+          "enabledAdapterCount": { "type": "integer", "minimum": 0 },
+          "conditionAssetCount": { "type": "integer", "minimum": 0 },
+          "registeredJobCount": { "type": "integer", "minimum": 0 },
+          "outputCount": { "type": "integer", "minimum": 0 },
+          "safetyEvaluationCount": { "type": "integer", "minimum": 0 },
+          "executionMode": { "type": "string", "const": "controlled_evidence_replay" },
+          "schemaVersion": { "type": "string", "const": "1.0" }
+        },
+        "additionalProperties": false
+      },
+      "ConditionedGenerationCatalog": {
+        "type": "object",
+        "required": ["adapters", "conditionAssets", "defaults", "limits", "evidenceBoundary", "schemaVersion"],
+        "properties": {
+          "adapters": { "type": "array", "items": { "$ref": "#/components/schemas/AdapterRegistration" } },
+          "conditionAssets": { "type": "array", "items": { "$ref": "#/components/schemas/ConditionAsset" } },
+          "defaults": { "$ref": "#/components/schemas/GenerationControl" },
+          "limits": { "type": "object" },
+          "evidenceBoundary": { "type": "string" },
+          "schemaVersion": { "type": "string", "const": "1.0" }
+        },
+        "additionalProperties": false
+      },
+      "CreateGenerationJob": {
+        "type": "object",
+        "required": ["adapterSlug", "conditionAssetSlug", "prompt", "negativePrompt", "seed", "steps", "guidanceScale"],
+        "properties": {
+          "adapterSlug": { "type": "string", "const": "controlled-evidence-replay-v1" },
+          "conditionAssetSlug": { "type": "string", "enum": ["edge-arch", "depth-terrace", "pose-orbit"] },
+          "prompt": { "type": "string", "minLength": 3, "maxLength": 400 },
+          "negativePrompt": { "type": "string", "maxLength": 400 },
+          "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+          "steps": { "type": "integer", "minimum": 1, "maximum": 50 },
+          "guidanceScale": { "type": "number", "minimum": 0, "maximum": 20 }
+        },
+        "additionalProperties": false
+      },
+      "CreateOutputComparison": {
+        "type": "object",
+        "required": ["leftJobId", "rightJobId"],
+        "properties": {
+          "leftJobId": { "type": "string", "format": "uuid" },
+          "rightJobId": { "type": "string", "format": "uuid" }
+        },
+        "additionalProperties": false
+      },
+      "OutputComparison": {
+        "type": "object",
+        "required": ["leftJobId", "rightJobId", "comparable", "differences", "leftOutput", "rightOutput", "interpretationBoundary", "schemaVersion"],
+        "properties": {
+          "leftJobId": { "type": "string", "format": "uuid" },
+          "rightJobId": { "type": "string", "format": "uuid" },
+          "comparable": { "type": "boolean" },
+          "differences": { "type": "array", "items": { "type": "object" } },
+          "leftOutput": { "$ref": "#/components/schemas/GenerationOutput" },
+          "rightOutput": { "$ref": "#/components/schemas/GenerationOutput" },
+          "interpretationBoundary": { "type": "string" },
           "schemaVersion": { "type": "string", "const": "1.0" }
         },
         "additionalProperties": false

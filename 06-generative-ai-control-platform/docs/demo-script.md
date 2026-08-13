@@ -12,3 +12,8 @@
 10. Show OpenAPI, AsyncAPI and the explicit absence of POST job endpoints.
 
 Close with: “Sprint 1 establishes trustworthy model knowledge and contracts. It does not claim that a model execution occurred.”
+# Complete platform demo
+
+## Sprint 3 closing route
+
+After the visual-notes and GAN-progress modules, open `/conditioned-generation`. Create a governed replay, inspect its reproducibility package, compare it with a seeded reference job and close by reading the `ReviewRequired` safety boundary. Do not describe the reference plate as model-generated output.

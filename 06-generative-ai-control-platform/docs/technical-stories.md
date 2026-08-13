@@ -64,7 +64,7 @@
 
 **Need:** Reserve a compatible message language without claiming an operational worker.
 
-**Acceptance:** AsyncAPI 3.0 references JSON Schema 2020-12; valid/invalid examples are tested; Python accepts only two allowlisted message types and executes nothing.
+**Acceptance:** AsyncAPI 3.0 references JSON Schema 2020-12; valid/invalid examples are tested; Python accepts only the versioned message types allowlisted by the worker contract and executes nothing.
 
 **Status:** Implemented as an inactive boundary.
 
@@ -193,3 +193,101 @@
 | TS-S2-004 | US-S2-001–US-S2-004 | Blazor board and component tests |
 | TS-S2-005 | US-S2-002, US-S2-004 | SVG plates and hash validation |
 | TS-S2-006 | US-S2-001–US-S2-004 | Root gate and live smoke |
+
+## Sprint 3
+
+## TS-S3-001 — Conditioned-generation bounded context
+
+**Need:** Keep adapters, condition assets, controls, jobs, outputs and safety evaluations under explicit invariants.
+
+**Acceptance:** Domain code rejects invalid IDs, local paths, hashes, control ranges and cross-job evidence without framework dependencies.
+
+**Status:** Implemented.
+
+**Evidence:** `GenerativeAI.Control.Domain/Conditioning/`, `ConditionedGenerationTests.cs`.
+
+**User Stories:** US-S3-001, US-S3-002, US-S3-004.
+
+## TS-S3-002 — Durable idempotent replay workflow
+
+**Need:** Persist each governed request once and preserve audit, provenance and safety evidence across restarts.
+
+**Acceptance:** EF mappings and a versioned migration create six Sprint 3 tables; `Idempotency-Key` is unique; command, output, evaluation and audit save atomically.
+
+**Status:** Implemented.
+
+**Evidence:** `ConditionedGenerationConfigurations.cs`, `20260811190000_AddConditionedGenerationControlPanel.cs`, `PostgresConditionedGenerationRepository.cs`.
+
+**User Stories:** US-S3-001, US-S3-002, US-S3-004.
+
+## TS-S3-003 — Versioned control and comparison contracts
+
+**Need:** Expose a stable product API without broadening execution authority.
+
+**Acceptance:** Five conditioned-generation paths are in OpenAPI 3.1; POST requires idempotency; validation uses Problem Details; comparison accepts only persisted job IDs.
+
+**Status:** Implemented.
+
+**Evidence:** `Program.cs`, `contracts/http/openapi.json`, `ConditionedGenerationServicesTests.cs`.
+
+**User Stories:** US-S3-001, US-S3-003.
+
+## TS-S3-004 — Governed Blazor control panel
+
+**Need:** Make controls, registry, result, comparison and safety boundary usable without duplicating backend decisions.
+
+**Acceptance:** The interactive route uses `IControlApiClient`, semantic labels, keyboard-focus states, responsive layouts and explicit loading/error/submission states.
+
+**Status:** Implemented.
+
+**Evidence:** `Pages/ConditionedGeneration.razor`, conditioned components, `ConditionedGenerationComponentTests.cs`.
+
+**User Stories:** US-S3-001–US-S3-004.
+
+## TS-S3-005 — Allowlisted worker and message seam
+
+**Need:** Preserve a future worker contract while rejecting arbitrary adapters today.
+
+**Acceptance:** AsyncAPI references a v2 JSON Schema with full controls; valid/invalid examples are checked; Python resolves exactly one adapter and starts no broker or worker loop.
+
+**Status:** Implemented as an inactive execution seam.
+
+**Evidence:** `contracts/messages/`, `adapter_registry.py`, `test_adapter_registry.py`.
+
+**User Stories:** US-S3-001, US-S3-004.
+
+## TS-S3-006 — Reproducible conditioned evidence
+
+**Need:** Detect drift across registered condition/output pairs and prevent unsupported provenance claims.
+
+**Acceptance:** One manifest registers three condition/output pairs; all six local SVG hashes are verified by the root gate.
+
+**Status:** Implemented.
+
+**Evidence:** `conditioned-generation-reference-v1.json`, `wwwroot/evidence/conditioned/`, `check-artifact-manifests.py`.
+
+**User Stories:** US-S3-002, US-S3-004.
+
+## TS-S3-007 — Cross-layer final acceptance
+
+**Need:** Verify the complete platform from contracts and domain rules through PostgreSQL and rendered Blazor.
+
+**Acceptance:** Repository gate covers .NET/Python/tests/contracts/manifests/migrations/Compose/Git; live smoke creates an idempotent replay, compares jobs and renders the conditioned panel.
+
+**Status:** Implemented; final repository and live execution results remain pending in the Sprint 3 review.
+
+**Evidence:** `run-quality-gate.ps1`, `smoke-test.ps1`, Sprint 3 review.
+
+**User Stories:** US-S3-001–US-S3-004.
+
+## Sprint 3 traceability
+
+| Technical Story | User Stories | Primary evidence |
+|---|---|---|
+| TS-S3-001 | US-S3-001, US-S3-002, US-S3-004 | Domain and tests |
+| TS-S3-002 | US-S3-001, US-S3-002, US-S3-004 | EF mappings, migration and repository |
+| TS-S3-003 | US-S3-001, US-S3-003 | OpenAPI, endpoints and service tests |
+| TS-S3-004 | US-S3-001–US-S3-004 | Blazor panel and component tests |
+| TS-S3-005 | US-S3-001, US-S3-004 | AsyncAPI, JSON Schema and adapter registry |
+| TS-S3-006 | US-S3-002, US-S3-004 | Manifest, SVG plates and hash validator |
+| TS-S3-007 | US-S3-001–US-S3-004 | Root gate and live smoke |

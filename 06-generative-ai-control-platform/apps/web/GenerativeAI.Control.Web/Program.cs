@@ -1,34 +1,22 @@
 using GenerativeAI.Control.Web;
 using GenerativeAI.Control.Web.Services;
-using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-builder.Logging.ClearProviders();
-builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
+builder.RootComponents.Add<App>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
-var dataProtectionDirectory = Path.Combine(Path.GetTempPath(), "generative-ai-control", "data-protection");
-Directory.CreateDirectory(dataProtectionDirectory);
 builder.Services
-    .AddDataProtection()
-    .SetApplicationName("GenerativeAI.Control.Web")
-    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionDirectory));
-builder.Services.AddRazorComponents();
-var apiBaseUrl = builder.Configuration["ApiBaseUrl"] ?? "http://127.0.0.1:5080";
-builder.Services.AddHttpClient<IControlApiClient, ControlApiClient>(client => client.BaseAddress = new Uri(apiBaseUrl));
+    .AddTransient<CloudFrontPayloadHashHandler>();
+var configuredApiBaseUrl = builder.Configuration["ApiBaseUrl"];
+var apiBaseUrl = string.IsNullOrWhiteSpace(configuredApiBaseUrl)
+    ? builder.HostEnvironment.BaseAddress
+    : new Uri(new Uri(builder.HostEnvironment.BaseAddress), configuredApiBaseUrl).ToString();
+builder.Services
+    .AddHttpClient<IControlApiClient, ControlApiClient>(client =>
+        client.BaseAddress = new Uri(apiBaseUrl))
+    .AddHttpMessageHandler<CloudFrontPayloadHashHandler>();
 
-var app = builder.Build();
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-else
-{
-    app.UseExceptionHandler("/error", createScopeForErrors: true);
-}
-app.UseStatusCodePagesWithReExecute("/not-found");
-app.UseAntiforgery();
-app.MapStaticAssets();
-app.MapGet("/health/live", () => Results.Ok(new { status = "live", service = "generative-control-web" }));
-app.MapRazorComponents<App>();
-app.Run();
+await builder.Build().RunAsync();

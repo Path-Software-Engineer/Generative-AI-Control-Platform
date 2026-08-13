@@ -1,5 +1,12 @@
-"""Contract boundary for the future out-of-process generative worker."""
+"""Validated boundary for a future out-of-process generative worker."""
 
+from .adapter_registry import AdapterRegistryError, RegisteredAdapter, resolve_adapter
 from .message_envelope import MessageEnvelope, MessageValidationError
 
-__all__ = ["MessageEnvelope", "MessageValidationError"]
+__all__ = [
+    "AdapterRegistryError",
+    "MessageEnvelope",
+    "MessageValidationError",
+    "RegisteredAdapter",
+    "resolve_adapter",
+]

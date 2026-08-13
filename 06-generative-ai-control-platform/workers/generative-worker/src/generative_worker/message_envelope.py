@@ -41,10 +41,11 @@ class MessageEnvelope:
             raise MessageValidationError("Only message schema 1.0 is registered.")
         if value["message_type"] not in {
             "generation.job.requested.v1",
+            "generation.job.requested.v2",
             "generation.job.progressed.v1",
         }:
             raise MessageValidationError(
-                "The message type is not allowlisted for Sprint 1 validation."
+                "The message type is not allowlisted for this worker boundary."
             )
         if not isinstance(value["attempt"], int) or value["attempt"] < 1:
             raise MessageValidationError("Attempt must be a positive integer.")

@@ -1,5 +1,7 @@
 # 06-generative-ai-control-platform
 
+> Implementation status (2026-08-11): Sprints 1, 2 and 3 are implemented in the current product architecture. The historical map below is preserved as planning traceability; statements about generated outputs or alignment are satisfied only as controlled, hashed reference replays with explicit `ReviewRequired` limitations. No generative model inference is claimed.
+
 ##  Descripcion
 
 **Generative AI Control Platform** es una aplicacion de software aplicada a IA generativa para explicar conceptos, registrar progreso de entrenamiento y comparar outputs condicionados.
