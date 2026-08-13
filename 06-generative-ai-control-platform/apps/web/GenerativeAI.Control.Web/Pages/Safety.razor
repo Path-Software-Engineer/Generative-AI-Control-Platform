@@ -1,0 +1,50 @@
+@page "/safety"
+@inject IControlApiClient Api
+
+<PageTitle>Safety boundary · Generative Control</PageTitle>
+
+<section class="page-heading">
+    <span class="eyebrow">Responsible interpretation</span>
+    <h1>Safety notes are constraints, not guarantees.</h1>
+    <p>Each note pairs a documented risk with a product control and the limitation that remains after that control.</p>
+</section>
+
+@if (_loading)
+{
+    <LoadingPanel Title="Loading safety evidence…" />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else
+{
+    <div class="safety-grid">
+        @foreach (var note in _notes)
+        {
+            <SafetyCard Note="note" />
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<SafetyNoteResource> _notes = [];
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _notes = await Api.ListSafetyNotesAsync();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "Safety notes could not be retrieved from the API.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

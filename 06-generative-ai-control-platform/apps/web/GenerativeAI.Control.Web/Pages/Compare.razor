@@ -1,0 +1,92 @@
+@page "/compare"
+@inject IControlApiClient Api
+
+<PageTitle>Compare families · Generative Control</PageTitle>
+
+<section class="page-heading">
+    <span class="eyebrow">Mechanism comparison</span>
+    <h1>Compare without flattening the evidence.</h1>
+    <p>Select two registered families. The platform compares their documented mechanisms, not generated quality.</p>
+</section>
+
+@if (_loading)
+{
+    <LoadingPanel Title="Loading comparable families…" />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else
+{
+    <form class="comparison-controls" method="get" action="/compare" aria-label="Family comparison controls">
+        <label><span>First family</span><select name="left">@FamilyOptions(_leftSlug)</select></label>
+        <span class="comparison-vs" aria-hidden="true">vs</span>
+        <label><span>Second family</span><select name="right">@FamilyOptions(_rightSlug)</select></label>
+        <button class="button secondary" type="submit">Update comparison</button>
+    </form>
+
+    @if (Left is not null && Right is not null)
+    {
+        <section class="comparison-grid">
+            <ComparisonColumn Family="Left" Note="FindNote(Left.Slug)" />
+            <ComparisonColumn Family="Right" Note="FindNote(Right.Slug)" />
+        </section>
+        <section class="interpretation-panel">
+            <span class="panel-icon" aria-hidden="true">≠</span>
+            <div><span class="eyebrow">Comparison boundary</span><h2>Different mechanisms are not a leaderboard.</h2><p>This view does not rank model quality, speed, safety or suitability. Those claims require compatible experiments and evidence not available in Sprint 1.</p></div>
+        </section>
+    }
+}
+
+@code {
+    private IReadOnlyList<ModelFamilyResource> _families = [];
+    private IReadOnlyList<ModelNoteResource> _notes = [];
+    [SupplyParameterFromQuery(Name = "left")] public string? LeftSlug { get; set; }
+    [SupplyParameterFromQuery(Name = "right")] public string? RightSlug { get; set; }
+
+    private string _leftSlug = "vae";
+    private string _rightSlug = "gan";
+    private bool _loading = true;
+    private string? _error;
+
+    private ModelFamilyResource? Left => _families.FirstOrDefault(family => family.Slug == _leftSlug);
+    private ModelFamilyResource? Right => _families.FirstOrDefault(family => family.Slug == _rightSlug);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _leftSlug = string.IsNullOrWhiteSpace(LeftSlug) ? "vae" : LeftSlug.ToLowerInvariant();
+        _rightSlug = string.IsNullOrWhiteSpace(RightSlug) ? "gan" : RightSlug.ToLowerInvariant();
+        try
+        {
+            var familiesTask = Api.ListFamiliesAsync();
+            var notesTask = Api.ListNotesAsync();
+            await Task.WhenAll(familiesTask, notesTask);
+            _families = await familiesTask;
+            _notes = await notesTask;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "The comparison catalog is unavailable. No client-side knowledge base has replaced it.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private ModelNoteResource? FindNote(string slug) => _notes.FirstOrDefault(note => note.FamilySlug == slug);
+
+    private RenderFragment FamilyOptions(string selectedSlug) => builder =>
+    {
+        var sequence = 0;
+        foreach (var family in _families)
+        {
+            builder.OpenElement(sequence++, "option");
+            builder.AddAttribute(sequence++, "value", family.Slug);
+            builder.AddAttribute(sequence++, "selected", family.Slug == selectedSlug);
+            builder.AddContent(sequence++, family.Name);
+            builder.CloseElement();
+        }
+    };
+}

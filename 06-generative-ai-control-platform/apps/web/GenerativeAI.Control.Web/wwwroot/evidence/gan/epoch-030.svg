@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title description">
+  <title id="title">Epoch 30 reference fixture</title>
+  <desc id="description">A clean grid of varied geometric modes used as a reviewed GAN progression reference. It is not model output.</desc>
+  <defs>
+    <linearGradient id="mint" x1="0" x2="1"><stop stop-color="#72d6c9"/><stop offset="1" stop-color="#4b8bf4"/></linearGradient>
+    <linearGradient id="warm" x1="0" x2="1"><stop stop-color="#ffb86b"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="28" fill="#0a0f19"/>
+  <g stroke-width="5">
+    <rect x="64" y="58" width="112" height="112" rx="30" fill="#10201f" stroke="url(#mint)"/>
+    <circle cx="258" cy="114" r="56" fill="#211a12" stroke="url(#warm)"/>
+    <path d="M382 170l58-112 62 112z" fill="#19152a" stroke="#a78bfa" stroke-linejoin="round"/>
+    <path d="M546 58l50 56-50 56-50-56z" fill="#111b2b" stroke="#4b8bf4"/>
+    <circle cx="120" cy="246" r="48" fill="#111b2b" stroke="#4b8bf4"/>
+    <path d="M214 294v-96h96v96z" fill="#10201f" stroke="#72d6c9"/>
+    <path d="M374 294l56-96 58 96z" fill="#211a12" stroke="#ffb86b" stroke-linejoin="round"/>
+    <rect x="510" y="198" width="72" height="96" rx="34" fill="#19152a" stroke="#a78bfa"/>
+  </g>
+  <text x="34" y="326" fill="#98a3b7" font-family="monospace" font-size="14">EPOCH 030 · REFERENCE FIXTURE · REVIEWED CHECKPOINT</text>
+</svg>

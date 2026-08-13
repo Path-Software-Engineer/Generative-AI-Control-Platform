@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/apps/">
+    <Project Path="apps/web/GenerativeAI.Control.Web/GenerativeAI.Control.Web.csproj" />
+  </Folder>
+  <Folder Name="/services/control-api/">
+    <Project Path="services/control-api/src/GenerativeAI.Control.Api/GenerativeAI.Control.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/dotnet/GenerativeAI.Control.Domain.Tests/GenerativeAI.Control.Domain.Tests.csproj" />
+    <Project Path="tests/dotnet/GenerativeAI.Control.Api.Tests/GenerativeAI.Control.Api.Tests.csproj" />
+    <Project Path="tests/dotnet/GenerativeAI.Control.Web.Tests/GenerativeAI.Control.Web.Tests.csproj" />
+  </Folder>
+</Solution>

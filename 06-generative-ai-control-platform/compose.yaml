@@ -1,0 +1,61 @@
+name: generative-ai-control-platform
+
+services:
+  postgres:
+    image: postgres:17.10-alpine
+    environment:
+      POSTGRES_DB: generative_control
+      POSTGRES_USER: generative_control
+      POSTGRES_PASSWORD: local_sprint1_only
+    ports:
+      - "5438:5432"
+    volumes:
+      - generative-control-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U generative_control -d generative_control"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  control-api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ControlDatabase: Host=postgres;Port=5432;Database=generative_control;Username=generative_control;Password=local_sprint1_only
+      Cors__AllowedOrigins__0: http://localhost:5174
+      Cors__AllowedOrigins__1: http://127.0.0.1:5174
+    ports:
+      - "5080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 4s
+      retries: 18
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    environment:
+      ApiBaseUrl: http://control-api:8080
+    ports:
+      - "5174:8080"
+    depends_on:
+      control-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/health.json"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  generative-control-postgres:

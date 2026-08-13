@@ -1,0 +1,83 @@
+@page "/notes/{Slug}"
+@inject IControlApiClient Api
+
+<PageTitle>@(_note?.Title ?? "Visual note") · Generative Control</PageTitle>
+
+@if (_loading)
+{
+    <LoadingPanel Title="Reading the published note…" />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else if (_note is null)
+{
+    <section class="state-panel" role="status">
+        <div><span class="eyebrow">Not published</span><h1>This note is unavailable.</h1><p>Only published, versioned notes can be opened.</p></div>
+        <a class="button secondary" href="/notes">Back to catalog</a>
+    </section>
+}
+else
+{
+    <article class="note-detail">
+        <header>
+            <a class="back-link" href="/notes">← Visual notes</a>
+            <span class="eyebrow">@_note.FamilySlug.ToUpperInvariant() · Published v@(_note.Version)</span>
+            <h1>@_note.Title</h1>
+            <p>@_note.Summary</p>
+        </header>
+
+        <section class="diagram-panel">
+            <div class="section-heading compact-heading">
+                <div><span class="eyebrow">Mechanism map</span><h2>Follow the information path.</h2></div>
+                <span class="version-chip">@_note.Stages.Count stages</span>
+            </div>
+            <FlowDiagram Stages="_note.Stages" AriaLabel="@($"{_note.Title} mechanism stages")" />
+        </section>
+
+        <section class="interpretation-panel">
+            <span class="panel-icon" aria-hidden="true">i</span>
+            <div><span class="eyebrow">Interpretation boundary</span><h2>What this note does not prove.</h2><p>@_note.InterpretationBoundary</p></div>
+        </section>
+
+        <section class="artifact-panel">
+            <div><span class="eyebrow">Provenance</span><h2>Registered evidence</h2></div>
+            @foreach (var artifact in _note.Artifacts)
+            {
+                <dl class="artifact-record">
+                    <div><dt>Artifact</dt><dd>@artifact.Label</dd></div>
+                    <div><dt>Repository URI</dt><dd><code>@artifact.Uri</code></dd></div>
+                    <div><dt>SHA-256</dt><dd><code>@ShortHash(artifact.Sha256)</code></dd></div>
+                    <div><dt>Provenance</dt><dd>@artifact.Provenance</dd></div>
+                </dl>
+            }
+        </section>
+    </article>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+    private ModelNoteResource? _note;
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        try
+        {
+            _note = await Api.FindNoteAsync(Slug);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "The note could not be retrieved from the control API.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string ShortHash(string hash) => hash.Length <= 20 ? hash : $"{hash[..12]}…{hash[^8..]}";
+}

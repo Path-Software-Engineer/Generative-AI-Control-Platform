@@ -1,0 +1,9 @@
+<section class="state-panel error" role="alert">
+    <span class="state-icon" aria-hidden="true">!</span>
+    <div><strong>@Title</strong><p>@Message</p></div>
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = "The catalog is unavailable.";
+    [Parameter] public string Message { get; set; } = "Start the API and PostgreSQL, then reload this page. No fallback data has been substituted.";
+}

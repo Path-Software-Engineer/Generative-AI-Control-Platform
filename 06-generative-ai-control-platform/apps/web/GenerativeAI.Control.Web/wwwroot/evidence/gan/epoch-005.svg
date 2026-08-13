@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title description">
+  <title id="title">Epoch 5 reference fixture</title>
+  <desc id="description">Coarse geometric clusters used to explain an early GAN progression checkpoint. It is not model output.</desc>
+  <rect width="640" height="360" rx="28" fill="#0a0f19"/>
+  <g fill="none" stroke-width="18" opacity="0.84">
+    <rect x="72" y="72" width="120" height="120" rx="30" stroke="#72d6c9"/>
+    <circle cx="318" cy="132" r="62" stroke="#ffb86b"/>
+    <path d="M462 192l60-116 62 116z" stroke="#a78bfa" stroke-linejoin="round"/>
+  </g>
+  <g opacity="0.42">
+    <rect x="96" y="216" width="96" height="50" rx="15" fill="#4b8bf4"/>
+    <circle cx="318" cy="244" r="36" fill="#72d6c9"/>
+    <path d="M470 270l46-62 48 62z" fill="#ffb86b"/>
+  </g>
+  <text x="34" y="326" fill="#98a3b7" font-family="monospace" font-size="14">EPOCH 005 · REFERENCE FIXTURE · COARSE STRUCTURE</text>
+</svg>

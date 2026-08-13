@@ -1,913 +1,166 @@
-# 06-generative-ai-control-platform
+# Generative AI Control Platform
 
-## 🧠 Descripción
+Project 6 of the Software Engineer path converts controlled Generative AI evidence into a product with explicit contracts, durable metadata and responsible interpretation boundaries.
 
-**Generative AI Control Platform** es una aplicación de software aplicada a IA generativa para explicar conceptos, registrar progreso de entrenamiento y comparar outputs condicionados.
+## Implemented product scope
 
-Este proyecto pertenece a:
+### Sprint 1 — Generative Models Visual Notes
 
-```txt
-Path Software Engineer
-Plan 6 — Generative AI Control Platform
+The final release includes a read-only visual notes portal for three model families:
+
+- Variational Autoencoders: observation, distribution parameters, reparameterized sampling and decoding.
+- Generative Adversarial Networks: latent input, generator, discriminator and adversarial updates.
+- Diffusion models: forward corruption, noise estimation, reverse denoising and conditioning boundaries.
+
+Every note is persisted in PostgreSQL, served through ASP.NET Core and rendered by Blazor. Artifact references expose a version, repository URI, SHA-256 hash and provenance statement. Four safety notes keep metrics, conditioning, source-data effects and conceptual evidence within honest limits.
+
+### Sprint 2 — GAN Training Progress Board
+
+Sprint 2 adds a read-only, PostgreSQL-backed evidence board for one registered GAN progression. It connects three concept cards, seven loss observations, four immutable epoch plates and four failure-mode reviews through a versioned API and a dedicated Blazor route.
+
+The registered run is a `ControlledReferenceFixture`: its numeric series and SVG plates are deterministic teaching evidence authored for this software workflow. They are not PyTorch output and do not prove convergence, image quality or production readiness. The domain already distinguishes this fixture from a future `ImportedExperiment`, so real external experiment evidence can be integrated without changing its meaning.
+
+### Sprint 3 — Conditioned Generation Control Panel
+
+Sprint 3 adds a governed control plane for prompt, negative prompt, seed, steps, guidance and one of three registered condition assets. A versioned POST contract persists an idempotent job, selects an immutable reference plate through the only enabled adapter, records SHA-256 provenance, attaches a `ReviewRequired` safety evaluation and exposes comparison of the persisted manifests.
+
+This is deliberately a `ControlledEvidenceReplay`, not diffusion, ControlNet or LoRA inference. The prompt is stored but not interpreted, alignment is not scored and no generated-media claim is made. RabbitMQ, GPU execution, live model telemetry, arbitrary adapters and uploads remain outside this release.
+
+## Architecture
+
+```text
+Browser
+  -> Blazor WebAssembly (static SPA)
+  -> ASP.NET Core /api/v1
+  -> application command/query services
+  -> EF Core repository
+  -> PostgreSQL 17 (catalog, GAN progress, governed replays and audit records)
+
+Versioned execution seam only:
+AsyncAPI + JSON Schema -> inactive Python worker contract + allowlisted adapter registry
 ```
 
-y acompaña directamente al:
+The source is organized into Domain, Application, Infrastructure and API layers. The Blazor portal consumes only HTTP resources. PostgreSQL is the source of truth for catalog, GAN progress and audit records; repository manifests remain small, reviewable evidence.
 
-```txt
-Path AI Engineer
-Plan 6 — Generative Models & Diffusion Systems
+See [architecture.md](docs/architecture/architecture.md), [ADR-001](docs/architecture/decisions/ADR-001-stack-and-runtime-boundary.md), [ADR-002](docs/architecture/decisions/ADR-002-controlled-gan-evidence-boundary.md), [ADR-003](docs/architecture/decisions/ADR-003-controlled-conditioned-generation-boundary.md) and [threat-model.md](docs/security/threat-model.md).
+
+The complete pre-existing three-sprint map is preserved in [product-roadmap.md](docs/product-roadmap.md). All three product sprints are implemented; unsupported model execution remains explicitly deferred.
+
+## Local execution
+
+Requirements:
+
+- .NET SDK 10.0.302
+- Python 3.12
+- Docker Desktop with Linux containers
+
+Prepare the pinned .NET and Python validation dependencies, then run the complete platform:
+
+```powershell
+Set-Location "C:\JeanLoa\Path-Software-Engineer\Generative-AI-Control-Platform\06-generative-ai-control-platform"
+.\scripts\setup.ps1
+.\scripts\run-platform.ps1
 ```
 
-Este proyecto nace como evolución de los antiguos proyectos de Building Projects:
+Then open:
 
-```txt
-16-generative-models-visual-notes
-17-gan-training-progress-board
-18-conditioned-generation-control-panel
+- Portal: `http://127.0.0.1:5174`
+- GAN Progress Board: `http://127.0.0.1:5174/gan-progress`
+- Conditioned Generation Control Panel: `http://127.0.0.1:5174/conditioned-generation`
+- API: `http://127.0.0.1:5080`
+- Swagger UI: `http://127.0.0.1:5080/swagger/index.html`
+- OpenAPI generated by ASP.NET Core: `http://127.0.0.1:5080/openapi/v1.json`
+
+Run API and portal in separate terminals after starting PostgreSQL:
+
+```powershell
+.\scripts\run-database.ps1
+.\scripts\run-api.ps1
+.\scripts\run-web.ps1
 ```
 
-Ahora esos proyectos ya no vivirán como repositorios separados.
+Stop containers without deleting the PostgreSQL volume:
 
-Se convierten en **3 sprints principales** dentro de una sola aplicación de software más robusta, documentada y orientada a producto.
-
----
-
-# 🎯 Objetivo general
-
-Construir una plataforma aplicada de Generative AI que permita:
-
-```txt
-explicar modelos generativos
-→ mostrar sampling
-→ visualizar latent space
-→ registrar entrenamiento GAN
-→ comparar muestras
-→ documentar losses
-→ detectar fallos
-→ comparar generación condicionada
-→ evaluar alignment
-→ mostrar resultados en un control panel
+```powershell
+.\scripts\stop-platform.ps1
 ```
 
-El objetivo no es crear un sistema generativo avanzado desde el inicio.
+## AWS deployment
 
-El objetivo es construir una plataforma clara, progresiva y visual que conecte:
+The production package is request-scoped and has no continuously running application service:
 
-```txt
-conceptos
-→ muestras
-→ comparación
-→ evaluación
-→ control
-→ software
-→ evidencia profesional
+```text
+Browser
+  -> CloudFront
+       -> private S3 origin (Blazor WebAssembly)
+       -> protected Lambda Function URL (ASP.NET Core API)
+            -> Neon PostgreSQL over TLS
 ```
 
----
+CloudFront signs origin requests to the private S3 bucket and the `AWS_IAM` Lambda Function URL. The Lambda function has no provisioned concurrency, reads the Neon connection from one SSM `SecureString` and runs only when the API receives a request. No App Runner service, EC2 instance, AWS database, VPC connector, load balancer, NAT Gateway or persistent runtime filesystem is created. This architecture removes always-on application compute; AWS request, transfer, storage and logging usage can still generate charges.
 
-# 🧭 Relación con Path AI Engineer
+Prepare and validate the infrastructure without creating resources:
 
-Este proyecto acompaña proyectos del Plan 6 de Path AI Engineer:
-
-```txt
-Path AI Engineer Proyecto 31
-→ generative-models-foundations-lab
-
-Path AI Engineer Proyecto 33
-→ gan-image-generation-lab
-
-Path AI Engineer Proyecto 35
-→ conditioned-generation-control-lab
+```powershell
+.\infra\aws\configure-secrets.ps1 -Profile "paths" -Region "us-east-1"
+.\infra\aws\deploy.ps1 -Profile "paths" -Region "us-east-1" -PreflightOnly
 ```
 
-Cada uno se convierte en un sprint dentro de esta plataforma.
+The public CloudFront boundary exposes the interactive API explorer at `/swagger/index.html` and
+its machine-readable contract at `/openapi/v1.json`. Deployment, smoke, legacy App Runner
+retirement, cleanup boundaries and cost notes are documented in
+[infra/aws/README.md](infra/aws/README.md).
 
-```txt
-Sprint 1 → Generative Models Visual Notes
-Sprint 2 → GAN Training Progress Board
-Sprint 3 → Conditioned Generation Control Panel
+## Validation
+
+Repository gate:
+
+```powershell
+.\scripts\run-quality-gate.ps1
 ```
 
----
+The gate uses the native pinned runtimes when available and otherwise falls back to the pinned .NET 10.0.302 and Python 3.12.11 SDK containers. Use `-Containerized` to request that path explicitly.
 
-# 🧩 Estructura por sprints
+Live acceptance after the platform is healthy:
 
-## Sprint 1 — Generative Models Visual Notes
-
-### Match
-
-```txt
-Path AI Engineer Proyecto 31 — generative-models-foundations-lab
+```powershell
+.\scripts\smoke-test.ps1
 ```
 
-### Base anterior
+The gate verifies pinned restores, warning-free .NET builds, xUnit suites, Blazor component rendering, Ruff, pytest, OpenAPI, AsyncAPI, JSON Schema, five artifact manifests, the AWS deployment contract, EF migrations, Docker Compose configuration and Git whitespace.
 
-```txt
-16-generative-models-visual-notes
-```
+The formal bUnit gate remains external to the current checkout until NuGet package retrieval is available. The repository does not claim that bUnit passed when only the official Blazor renderer ran.
 
-### Objetivo
+Sprint 2 acceptance passed through the complete repository gate, healthy Docker Compose topology, live Blazor -> ASP.NET Core -> PostgreSQL smoke and responsive browser review at 1440 px, 768 px and 390 px.
 
-Crear el primer módulo de la plataforma para explicar modelos generativos, sampling, distribución, latent space, interpolación y limitaciones.
+## Contracts and evidence
 
-### Flujo
+- HTTP: [openapi.json](contracts/http/openapi.json)
+- Messaging design: [asyncapi.json](contracts/messages/asyncapi.json)
+- Message schemas: [schemas](contracts/messages/schemas)
+- Controlled manifests: [artifacts/manifests](artifacts/manifests)
+- Sprint 1 evidence: [Visual Notes README](docs/sprints/sprint-01-generative-models-visual-notes/README.md)
+- Sprint 2 evidence: [GAN Progress README](docs/sprints/sprint-02-gan-training-progress-board/README.md)
+- Sprint 3 evidence: [Conditioned Generation README](docs/sprints/sprint-03-conditioned-generation-control-panel/README.md)
+- User stories: [user-stories.md](docs/user-stories.md)
+- Technical stories: [technical-stories.md](docs/technical-stories.md)
 
-```txt
-generative vs discriminative
-→ distribution notes
-→ sampling examples
-→ latent space diagram
-→ interpolation visual
-→ limitation cards
-→ visual notes portal
-```
+## Release status
 
-### Resultado esperado
+Sprint 1 baseline tag: `v0.1.0-sprint-01-generative-models-visual-notes`.
 
-Al finalizar este sprint, la plataforma debe permitir ver:
+This tag records the implemented Sprint 1 scope and its reproducible repository-gate and PostgreSQL smoke evidence. It is not a claim that Docker-engine acceptance, responsive browser review or the formal bUnit gate passed; those checks remain explicitly open until their runtimes are available.
 
-```txt
-tarjetas generative vs discriminative
-distribution notes
-sampling examples
-latent space diagram
-interpolation visual
-limitation cards
-visual notes portal
-```
+Sprint 2 release tag: `v0.2.0-sprint-02-gan-training-progress-board`.
 
----
+This tag records the read-only GAN Progress Board, its controlled evidence boundary and the separately verified repository, PostgreSQL, Docker Compose and responsive-browser acceptance results. It does not claim real GAN training, convergence or production readiness.
 
-## Sprint 2 — GAN Training Progress Board
+Final release tag: `v1.0.0-generative-ai-control-platform`.
 
-### Match
+This tag records the complete three-module platform after the Sprint 3 repository gate, remote
+Blazor -> ASP.NET Core -> Neon PostgreSQL smoke and responsive browser review passed. It does not
+claim generative-model execution or semantic safety validation.
 
-```txt
-Path AI Engineer Proyecto 33 — gan-image-generation-lab
-```
+## Author
 
-### Base anterior
-
-```txt
-17-gan-training-progress-board
-```
-
-### Objetivo
-
-Agregar un módulo para registrar y explicar progreso de entrenamiento GAN mediante muestras, losses, comparación por épocas y failure modes.
-
-### Flujo
-
-```txt
-generator
-→ discriminator
-→ adversarial loop
-→ samples
-→ losses
-→ epoch comparison
-→ failure modes
-→ progress board
-```
-
-### Resultado esperado
-
-Al finalizar este sprint, la plataforma debe permitir ver:
-
-```txt
-generator/discriminator concept cards
-sample gallery
-loss logs
-epoch comparison
-failure mode cards
-progress board
-visual training report
-```
-
----
-
-## Sprint 3 — Conditioned Generation Control Panel
-
-### Match
-
-```txt
-Path AI Engineer Proyecto 35 — conditioned-generation-control-lab
-```
-
-### Base anterior
-
-```txt
-18-conditioned-generation-control-panel
-```
-
-### Objetivo
-
-Agregar un módulo para comparar condiciones, outputs, alignment, fallos y límites de control generativo.
-
-### Flujo
-
-```txt
-condition input
-→ generation output
-→ output cards
-→ alignment check
-→ comparison view
-→ failure notes
-→ control panel
-```
-
-### Resultado esperado
-
-Al finalizar este sprint, la plataforma debe permitir ver:
-
-```txt
-condition set
-output gallery
-output cards
-alignment labels
-comparison table
-failure notes
-control panel
-responsible generation summary
-```
-
----
-
-# 👤 Usuario objetivo
-
-Esta plataforma está pensada para:
-
-```txt
-estudiante de Generative AI
-AI Engineer en formación
-persona que quiere entender modelos generativos
-reclutador técnico
-equipo que necesita evaluar outputs generativos
-constructor de portafolio aplicado
-```
-
-El usuario debe poder abrir la aplicación o el README y entender:
-
-```txt
-qué se generó
-qué condición se usó
-qué cambió entre outputs
-qué tan alineado estuvo el resultado
-qué falló
-qué límites tiene la generación
-```
-
----
-
-# 🏗️ Arquitectura general esperada
-
-```txt
-Generative AI Control Platform
-│
-├── Frontend
-│   └── Visual notes portal / control panel
-│
-├── Backend
-│   └── API para concepts, samples, outputs, alignment y reports
-│
-├── AI Services
-│   └── sample tracking, loss logs, alignment checks y comparisons
-│
-├── Data Layer
-│   └── conditions, examples, samples y metadata
-│
-├── Reports
-│   └── visual notes, galleries, failure cards y outputs
-│
-└── Docs
-    └── user stories, technical stories, decisiones y arquitectura
-```
-
----
-
-# 🔁 Flujo general de la plataforma
-
-```txt
-docs / examples
-→ concept cards
-→ samples
-→ loss logs
-→ output gallery
-→ alignment checks
-→ failure notes
-→ reports
-→ API
-→ frontend control panel
-→ documentation
-```
-
----
-
-# 🧱 Módulos principales
-
-## 1. Concept Cards Engine
-
-Responsabilidad:
-
-```txt
-Convertir conceptos generativos en tarjetas visuales entendibles.
-```
-
-Incluye:
-
-```txt
-generative vs discriminative
-distribution notes
-sampling examples
-latent space explanation
-interpolation visual
-limitation cards
-```
-
----
-
-## 2. Sample Gallery Engine
-
-Responsabilidad:
-
-```txt
-Organizar y mostrar muestras generadas de forma comparativa.
-```
-
-Incluye:
-
-```txt
-samples por época
-muestras por condición
-metadata
-comparison notes
-quality notes
-```
-
----
-
-## 3. GAN Progress Engine
-
-Responsabilidad:
-
-```txt
-Registrar progreso de entrenamiento GAN y convertirlo en evidencia visual.
-```
-
-Incluye:
-
-```txt
-generator notes
-discriminator notes
-loss logs
-epoch comparison
-failure mode cards
-progress board
-```
-
----
-
-## 4. Conditioned Generation Engine
-
-Responsabilidad:
-
-```txt
-Comparar condiciones, outputs y control generativo.
-```
-
-Incluye:
-
-```txt
-condition set
-output gallery
-alignment check
-comparison view
-failure notes
-control panel
-```
-
----
-
-## 5. Alignment and Failure Notes
-
-Responsabilidad:
-
-```txt
-Evaluar si un output siguió la condición esperada y documentar fallos.
-```
-
-Incluye:
-
-```txt
-aligned
-partially aligned
-not aligned
-condition ignored
-low quality output
-bias notes
-lack of control
-```
-
----
-
-## 6. Visual Dashboard
-
-Responsabilidad:
-
-```txt
-Mostrar resultados de forma clara para el usuario.
-```
-
-Debe incluir:
-
-```txt
-visual notes
-sample gallery
-GAN progress board
-conditioned generation comparison
-alignment labels
-failure notes
-limitations
-```
-
----
-
-# 📁 Estructura recomendada del repositorio
-
-```txt
-06-generative-ai-control-platform/
-│
-├── README.md
-├── project-structure.txt
-├── .gitignore
-├── .env.example
-├── docker-compose.yml
-│
-├── frontend/
-│   └── app/
-│       ├── README.md
-│       ├── package.json
-│       └── src/
-│
-├── backend/
-│   └── api/
-│       ├── README.md
-│       ├── requirements.txt
-│       └── app/
-│           ├── main.py
-│           ├── api/
-│           ├── schemas/
-│           └── services/
-│
-├── ai-services/
-│   └── generative-ai-service/
-│       ├── README.md
-│       ├── src/
-│       │   ├── concepts/
-│       │   ├── samples/
-│       │   ├── gan_progress/
-│       │   ├── conditioning/
-│       │   ├── alignment/
-│       │   ├── failures/
-│       │   └── pipeline.py
-│       └── checks/
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── README.md
-│
-├── models/
-│   ├── artifacts/
-│   └── metadata/
-│
-├── reports/
-│   ├── figures/
-│   ├── summaries/
-│   ├── visual_notes/
-│   ├── sample_gallery/
-│   ├── failure_cards/
-│   ├── alignment_reports/
-│   └── outputs/
-│
-├── docs/
-│   ├── architecture.md
-│   ├── decisions.md
-│   ├── api-contract.md
-│   ├── user-stories.md
-│   ├── technical-stories.md
-│   ├── sprint-01-generative-visual-notes.md
-│   ├── sprint-02-gan-progress-board.md
-│   ├── sprint-03-conditioned-generation-control.md
-│   └── product-notes.md
-│
-├── labs/
-│   ├── tec-labs/
-│   ├── cloud-labs/
-│   ├── product-labs/
-│   └── docs-labs/
-│
-├── tests/
-│   ├── frontend/
-│   ├── backend/
-│   └── ai-services/
-│
-├── scripts/
-│   ├── run_frontend.ps1
-│   ├── run_backend.ps1
-│   ├── run_ai_service.ps1
-│   ├── run_pipeline.ps1
-│   └── generate_report.ps1
-│
-└── deployment/
-    ├── docker/
-    └── gcp/
-```
-
-Regla:
-
-```txt
-La estructura debe servir al proyecto.
-No el proyecto a la estructura.
-```
-
-No todas las carpetas deben estar completas desde el día uno.
-
----
-
-# 🧾 Sistema de documentación
-
-Este proyecto se trabajará con documentación profesional basada en:
-
-```txt
-US — User Stories
-TS — Technical Stories
-AC — Acceptance Criteria
-DoD — Definition of Done
-Sprint Review
-Sprint Retrospective
-```
-
----
-
-# 📌 User Stories
-
-Formato:
-
-```txt
-US-001
-
-Como [tipo de usuario],
-quiero [funcionalidad],
-para [beneficio].
-```
-
-Ejemplo:
-
-```txt
-US-001
-
-Como estudiante de Generative AI,
-quiero ver tarjetas visuales sobre sampling y latent space,
-para entender cómo un modelo genera variaciones nuevas.
-```
-
----
-
-# 🛠️ Technical Stories
-
-Formato:
-
-```txt
-TS-001
-
-Implementar [componente técnico]
-para permitir [resultado técnico].
-```
-
-Ejemplo:
-
-```txt
-TS-001
-
-Implementar un servicio de alignment check
-para comparar la condición esperada contra el output generado.
-```
-
----
-
-# ✅ Acceptance Criteria
-
-Ejemplo:
-
-```txt
-Acceptance Criteria:
-
-- El sistema muestra la condición usada.
-- El sistema muestra el output generado.
-- El sistema indica si el output está alineado, parcialmente alineado o no alineado.
-- El sistema muestra una razón de la evaluación.
-- El dashboard puede mostrar el resultado sin lógica duplicada.
-```
-
----
-
-# 🏁 Definition of Done
-
-Una tarea no termina solo cuando el código funciona.
-
-Termina cuando deja evidencia.
-
-```txt
-Código implementado
-Prueba mínima realizada
-Resultado visible
-Decisión documentada
-Historia actualizada si aplica
-README actualizado si aplica
-Limitación registrada
-Sin archivos basura
-Sin responsabilidades mezcladas
-```
-
----
-
-# 🧪 Labs del proyecto
-
-## Sprint 1 — Generative Visual Notes Labs
-
-```txt
-tec-generative-vs-discriminative-card-lab
-tec-distribution-visual-notes-lab
-tec-sampling-example-lab
-tec-latent-space-diagram-lab
-tec-interpolation-visual-lab
-tec-generative-limitations-card-lab
-docs-generative-ai-storytelling-lab
-docs-generation-concept-template-lab
-cloud-generative-notes-to-gcp-storage-lab
-cloud-generative-notes-to-aws-s3-lab
-cloud-generative-notes-to-azure-blob-lab
-```
-
----
-
-## Sprint 2 — GAN Progress Labs
-
-```txt
-tec-gan-concept-card-lab
-tec-generator-sample-gallery-lab
-tec-loss-log-visualization-lab
-tec-epoch-comparison-lab
-tec-gan-failure-mode-card-lab
-tec-progress-board-lab
-docs-gan-training-storytelling-lab
-docs-generative-failure-report-template-lab
-cloud-gan-samples-to-gcp-storage-lab
-cloud-gan-samples-to-aws-s3-lab
-cloud-gan-samples-to-azure-blob-lab
-```
-
----
-
-## Sprint 3 — Conditioned Generation Labs
-
-```txt
-tec-condition-set-lab
-tec-output-gallery-lab
-tec-output-card-lab
-tec-alignment-check-lab
-tec-condition-comparison-lab
-tec-generation-failure-notes-lab
-tec-control-panel-lab
-docs-conditioned-generation-storytelling-lab
-docs-generative-alignment-report-template-lab
-cloud-conditioned-outputs-to-gcp-storage-lab
-cloud-conditioned-outputs-to-aws-s3-lab
-cloud-conditioned-outputs-to-azure-blob-lab
-```
-
----
-
-# 📊 Métricas y evidencia esperada
-
-## Generative Visual Notes
-
-```txt
-concept cards
-distribution diagram
-sampling examples
-latent space visual
-interpolation visual
-limitation cards
-visual notes portal
-```
-
-## GAN Progress Board
-
-```txt
-sample gallery
-generator loss
-discriminator loss
-epoch comparison
-failure mode cards
-progress board
-training notes
-```
-
-## Conditioned Generation Control
-
-```txt
-conditions tested
-outputs generated
-output cards
-alignment labels
-comparison table
-failure notes
-control panel
-```
-
----
-
-# 🖥️ Dashboard esperado
-
-La plataforma debe incluir una vista visual con secciones como:
-
-```txt
-Overview
-Generative Concepts
-GAN Progress
-Conditioned Outputs
-Alignment
-Failure Notes
-Reports
-Limitations
-```
-
-Cada sección debe mostrar resultados claros sin obligar al usuario a leer el código.
-
----
-
-# 🚀 Deploy esperado
-
-El proyecto puede comenzar local.
-
-Más adelante podrá desplegarse con:
-
-```txt
-Frontend → Firebase Hosting / Cloud Storage / Vercel
-Backend → Cloud Run
-AI Service → Cloud Run
-Reports → Cloud Storage
-Artifacts → Cloud Storage
-```
-
-La regla es:
-
-```txt
-Primero local funcionando.
-Luego Docker.
-Luego deploy simple.
-Después CI/CD.
-```
-
----
-
-# 🧭 Ciclo de avance
-
-```txt
-Sprint 1 → Generative Models Visual Notes
-Sprint 2 → GAN Training Progress Board
-Sprint 3 → Conditioned Generation Control Panel
-```
-
-Cada sprint debe cerrar con:
-
-```txt
-módulo funcional
-historias documentadas
-resultados visibles
-reports actualizados
-README actualizado
-sprint review
-sprint retrospective
-conexión con Path AI Engineer
-```
-
----
-
-# 📌 Próximos pasos
-
-## Sprint 1
-
-```txt
-Definir conceptos generativos
-Crear concept cards
-Crear distribution notes
-Crear sampling examples
-Crear latent space diagram
-Crear interpolation visual
-Crear limitation cards
-Crear visual notes portal
-Documentar labs
-Actualizar README
-```
-
-## Sprint 2
-
-```txt
-Definir estructura de training run
-Crear GAN concept cards
-Crear sample gallery
-Registrar losses
-Crear epoch comparison
-Crear failure mode cards
-Crear progress board
-Documentar labs
-Actualizar dashboard
-```
-
-## Sprint 3
-
-```txt
-Definir condition set
-Crear output gallery
-Crear output cards
-Crear alignment check
-Crear comparison view
-Crear failure notes
-Crear control panel
-Documentar limitaciones
-Actualizar README final
-Preparar capturas
-Cerrar proyecto
-```
-
----
-
-# ✅ Entregable final
-
-Al terminar este proyecto debe existir:
-
-```txt
-Aplicación generativa aplicada
-Visual notes portal
-GAN progress board
-Conditioned generation control panel
-Frontend
-Backend/API si aplica
-Servicio de análisis generativo
-Concept cards
-Sample gallery
-Failure mode cards
-Alignment reports
-Labs documentados
-User stories
-Technical stories
-Acceptance criteria
-Sprint docs
-README profesional
-Evidencia visual
-Deploy o guía de deploy
-```
-
----
-
-# 🧠 Resultado esperado
-
-Al terminar este proyecto podré decir:
-
-```txt
-Construí una aplicación de software aplicada a Generative AI.
-
-No solo mostré outputs.
-No solo expliqué conceptos.
-No solo hice un tablero.
-
-Integré notas visuales, tracking de muestras, losses, failure modes, alignment, comparación, frontend, backend, documentación, sprints e historias en una sola plataforma.
-```
-
----
-
-# 🧭 Regla final
-
-```txt
-Este proyecto no será software vacío.
-
-Será software aplicado a inteligencia artificial generativa.
-
-No construiré una demo que solo muestre resultados bonitos.
-
-Construiré una plataforma donde cada sprint explica, compara y evalúa generación.
-
-Path AI Engineer me da la profundidad.
-Path Software Engineer convierte esa profundidad en producto.
-```
-
----
-
-# 👤 Autor
-
-**Jean Franck Loa Rojas**
-
-Path Software Engineer Builder  
-Generative AI • GANs • Latent Space • Conditioned Generation • Alignment • Visual Evaluation • Product Architecture
+Jean Franck Loa Rojas — Software Engineer Path

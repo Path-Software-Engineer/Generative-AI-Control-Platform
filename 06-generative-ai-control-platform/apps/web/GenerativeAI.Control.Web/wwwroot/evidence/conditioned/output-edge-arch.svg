@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+  <title id="title">Controlled reference output for the edge-map condition</title>
+  <desc id="description">A warm architectural arch rendered as immutable reference evidence.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#182237"/><stop offset="1" stop-color="#080b14"/></linearGradient>
+    <linearGradient id="arch" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffcc8a"/><stop offset="1" stop-color="#d97836"/></linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="735" cy="118" r="58" fill="#ffb86b" opacity=".72"/>
+  <path d="M0 428H960V540H0Z" fill="#0d1220"/>
+  <path d="M208 430V306C208 154 329 32 480 32s272 122 272 274v124H656V314c0-98-79-178-176-178s-176 80-176 178v116Z" fill="url(#arch)"/>
+  <path d="M347 430V319c0-74 60-134 133-134s133 60 133 134v111Z" fill="#0a0f19"/>
+  <path d="M100 430H860" stroke="#72d6c9" stroke-width="3" opacity=".55"/>
+</svg>

@@ -1,0 +1,9 @@
+<section class="state-panel compact" role="status" aria-live="polite">
+    <span class="loading-orbit" aria-hidden="true"></span>
+    <div><strong>@Title</strong><p>@Message</p></div>
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Reading verified evidence…";
+    [Parameter] public string Message { get; set; } = "The catalog is loading from the control API.";
+}

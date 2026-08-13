@@ -1,0 +1,19 @@
+<article class="comparison-column" style="--family-accent:@Family.Accent">
+    <span class="family-code">@Family.Slug.ToUpperInvariant()</span>
+    <h2>@Family.Name</h2>
+    <p>@Family.Summary</p>
+    <dl>
+        <div><dt>Core mechanism</dt><dd>@Family.CoreMechanism</dd></div>
+        <div><dt>Published evidence</dt><dd>@Family.NoteCount visual note</dd></div>
+        <div><dt>Interpretation boundary</dt><dd>@(Note?.InterpretationBoundary ?? "No published note available.")</dd></div>
+    </dl>
+    @if (Note is not null)
+    {
+        <a class="text-link" href="/notes/@Note.Slug">Open the evidence →</a>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ModelFamilyResource Family { get; set; } = default!;
+    [Parameter] public ModelNoteResource? Note { get; set; }
+}
