@@ -1,0 +1,34 @@
+{
+  "manifestVersion": "1.0",
+  "artifactKind": "controlled-conditioned-generation-reference",
+  "adapter": {
+    "slug": "controlled-evidence-replay-v1",
+    "modelVersion": "reference-fixture/1.0",
+    "policyVersion": "conditioned-evidence-policy/1.0",
+    "executionMode": "controlled_evidence_replay"
+  },
+  "evidenceBoundary": "Repository-authored and hashed reference plates are selected from an allowlist. No diffusion, ControlNet or LoRA inference occurs.",
+  "pairs": [
+    {
+      "conditionSlug": "edge-arch",
+      "conditionUri": "/evidence/conditioned/condition-edge-arch.svg",
+      "conditionSha256": "e4b468e17cdcca7506738e33b0bb8a120cf423130f7c63a9c1ca2294635985f3",
+      "outputUri": "/evidence/conditioned/output-edge-arch.svg",
+      "outputSha256": "5717ea6275fd1dc6610089a371272694c73efe5cdfa6562c15874515c2d01487"
+    },
+    {
+      "conditionSlug": "depth-terrace",
+      "conditionUri": "/evidence/conditioned/condition-depth-terrace.svg",
+      "conditionSha256": "77393a5a2b13a14603232ba165bdc3977e0985706f19df42df285255d2188778",
+      "outputUri": "/evidence/conditioned/output-depth-terrace.svg",
+      "outputSha256": "7eea6fc7b47604adeca450061b60e4da4a5c366272af8d5d843ca54169f3b2b1"
+    },
+    {
+      "conditionSlug": "pose-orbit",
+      "conditionUri": "/evidence/conditioned/condition-pose-orbit.svg",
+      "conditionSha256": "c13f3e4c332def6e652b9f6bd4735d5bd8e543cef50478f8e5fc630789827e66",
+      "outputUri": "/evidence/conditioned/output-pose-orbit.svg",
+      "outputSha256": "5d36708d6465b6ea1044e54cb3919f65f1f17bca1e8db831d467a441e61c51e9"
+    }
+  ]
+}

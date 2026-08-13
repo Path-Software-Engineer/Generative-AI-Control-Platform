@@ -1,0 +1,327 @@
+@page "/conditioned-generation"
+@using System.ComponentModel.DataAnnotations
+@inject IControlApiClient Api
+
+<PageTitle>Conditioned Generation Control Panel</PageTitle>
+
+<section class="control-hero">
+    <div>
+        <span class="eyebrow">Sprint 03 · governed control plane</span>
+        <h1>Direct the controls.<br /><span>Preserve the evidence.</span></h1>
+        <p>Build a versioned control package, replay one immutable reference output and compare every difference without claiming that a model ran.</p>
+    </div>
+    <div class="control-orbit" aria-label="Condition, controls and registered output linked through a governed adapter">
+        <span>C</span><i aria-hidden="true"></i><span>Σ</span><i aria-hidden="true"></i><span>O</span>
+    </div>
+</section>
+
+@if (_loading)
+{
+    <LoadingPanel Title="Loading the conditioned-generation registry…" />
+}
+else if (_loadError is not null || _catalog is null || _summary is null)
+{
+    <ErrorPanel Message="@(_loadError ?? "The conditioned-generation registry is unavailable.")" />
+}
+else
+{
+    <section class="evidence-strip control-evidence-strip" aria-label="Conditioned generation evidence summary">
+        <div><span>Enabled adapters</span><strong>@_summary.EnabledAdapterCount</strong></div>
+        <div><span>Condition assets</span><strong>@_summary.ConditionAssetCount</strong></div>
+        <div><span>Registered jobs</span><strong>@_summary.RegisteredJobCount</strong></div>
+        <div><span>Model inferences</span><strong>0</strong></div>
+    </section>
+
+    <section class="control-boundary" role="note">
+        <span class="boundary-symbol" aria-hidden="true">i</span>
+        <div><strong>Execution boundary</strong><p>@_catalog.EvidenceBoundary</p></div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Allowlisted conditions</span><h2>Choose structure before controls.</h2></div>
+            <p>Each condition is a local 16:9 SVG with a registered digest and explicit repository provenance.</p>
+        </div>
+        <div class="condition-asset-grid">
+            @foreach (var asset in _catalog.ConditionAssets)
+            {
+                <ConditionAssetCard Asset="asset" Selected="@(asset.Slug == _form.ConditionAssetSlug)" />
+            }
+        </div>
+    </section>
+
+    <section class="control-workbench">
+        <div class="control-form-panel">
+            <header>
+                <div><span class="eyebrow">GenerationControl · schema 1.0</span><h2>Build a governed replay.</h2></div>
+                <span class="fixture-pill">No inference</span>
+            </header>
+            <EditForm Model="_form" OnValidSubmit="CreateReplayAsync" FormName="conditioned-control-form">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="validation-summary" />
+
+                <div class="form-grid">
+                    <label>
+                        <span>Registered adapter</span>
+                        <InputSelect @bind-Value="_form.AdapterSlug">
+                            @foreach (var adapter in _catalog.Adapters)
+                            {
+                                <option value="@adapter.Slug">@adapter.Name</option>
+                            }
+                        </InputSelect>
+                        <small>Only allowlisted adapters can enter the control plane.</small>
+                    </label>
+                    <label>
+                        <span>Condition asset</span>
+                        <InputSelect @bind-Value="_form.ConditionAssetSlug">
+                            @foreach (var asset in _catalog.ConditionAssets)
+                            {
+                                <option value="@asset.Slug">@asset.Label · @SplitPascalCase(asset.Kind)</option>
+                            }
+                        </InputSelect>
+                        <small>The asset hash is preserved with the job.</small>
+                    </label>
+                </div>
+
+                <label class="field-block">
+                    <span>Prompt</span>
+                    <InputTextArea @bind-Value="_form.Prompt" maxlength="400" />
+                    <small>Stored for traceability. The replay adapter does not interpret this text.</small>
+                </label>
+
+                <label class="field-block">
+                    <span>Negative prompt</span>
+                    <InputTextArea @bind-Value="_form.NegativePrompt" maxlength="400" />
+                    <small>Recorded as a control, not evaluated against the reference plate.</small>
+                </label>
+
+                <div class="numeric-control-grid">
+                    <label><span>Seed</span><InputNumber @bind-Value="_form.Seed" min="0" max="2147483647" /><small>Reproducibility input, not total determinism.</small></label>
+                    <label><span>Steps</span><InputNumber @bind-Value="_form.Steps" min="1" max="50" /><small>Allowed range: 1–50.</small></label>
+                    <label><span>Guidance</span><InputNumber @bind-Value="_form.GuidanceScale" min="0" max="20" step="0.1" /><small>Control strength metadata: 0–20.</small></label>
+                </div>
+
+                <button class="button primary control-submit" type="submit" disabled="@_submitting">
+                    @(_submitting ? "Registering replay…" : "Create governed replay")
+                </button>
+            </EditForm>
+
+            @if (_submitError is not null)
+            {
+                <div class="inline-status error" role="alert"><strong>Replay was not registered.</strong><span>@_submitError</span></div>
+            }
+            else if (_createdJob is not null)
+            {
+                <div class="inline-status success" role="status"><strong>Replay registered.</strong><span>Job @_createdJob.Id · @_createdJob.Status</span></div>
+            }
+        </div>
+
+        <aside class="adapter-proof-panel">
+            <span class="eyebrow">Adapter registry</span>
+            @foreach (var adapter in _catalog.Adapters)
+            {
+                <h2>@adapter.Name</h2>
+                <dl>
+                    <div><dt>Mode</dt><dd>@SplitPascalCase(adapter.ExecutionMode)</dd></div>
+                    <div><dt>Model version</dt><dd>@adapter.ModelVersion</dd></div>
+                    <div><dt>Policy</dt><dd>@adapter.PolicyVersion</dd></div>
+                    <div><dt>Source</dt><dd><code>@adapter.SourceReference</code></dd></div>
+                </dl>
+                <p>@adapter.EvidenceBoundary</p>
+            }
+        </aside>
+    </section>
+
+    @if (_createdJob is not null)
+    {
+        <section class="section-block created-evidence">
+            <div class="section-heading">
+                <div><span class="eyebrow">Persisted result</span><h2>The manifest and output stay together.</h2></div>
+                <p>The control package, registered artifact and safety limitation came from the same API resource.</p>
+            </div>
+            <div class="created-evidence-grid">
+                <ControlManifestCard Job="_createdJob" />
+                @foreach (var output in _createdJob.Outputs)
+                {
+                    <GenerationOutputCard Output="output" />
+                }
+            </div>
+        </section>
+    }
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Registered gallery</span><h2>Compare controls, not stories.</h2></div>
+            <p>Three versioned jobs demonstrate edge, depth and pose conditions with immutable reference outputs.</p>
+        </div>
+        <div class="registered-job-grid">
+            @foreach (var job in _jobs.Take(6))
+            {
+                <article class="registered-job-card">
+                    <GenerationOutputCard Output="@job.Outputs[0]" />
+                    <ControlManifestCard Job="job" />
+                </article>
+            }
+        </div>
+    </section>
+
+    @if (_jobs.Count >= 2)
+    {
+        <section class="section-block comparison-lab">
+            <div class="section-heading">
+                <div><span class="eyebrow">Controlled comparison</span><h2>Make every changed variable visible.</h2></div>
+                <p>Comparable means the same registered adapter, not scientific equivalence.</p>
+            </div>
+            <div class="comparison-picker">
+                <label><span>Left job</span><select @bind="_leftJobId">@foreach (var job in _jobs){<option value="@job.Id">@job.ConditionAsset.Label · seed @job.Control.Seed</option>}</select></label>
+                <span aria-hidden="true">versus</span>
+                <label><span>Right job</span><select @bind="_rightJobId">@foreach (var job in _jobs){<option value="@job.Id">@job.ConditionAsset.Label · seed @job.Control.Seed</option>}</select></label>
+                <button class="button secondary" type="button" @onclick="CompareAsync" disabled="@_comparing">@(_comparing ? "Comparing…" : "Compare manifests")</button>
+            </div>
+
+            @if (_comparisonError is not null)
+            {
+                <div class="inline-status error" role="alert"><strong>Comparison unavailable.</strong><span>@_comparisonError</span></div>
+            }
+            else if (_comparison is not null)
+            {
+                <div class="comparison-result">
+                    <div class="comparison-output-grid"><GenerationOutputCard Output="_comparison.LeftOutput" /><GenerationOutputCard Output="_comparison.RightOutput" /></div>
+                    <div class="difference-table-wrap">
+                        <table class="difference-table">
+                            <caption>Controls that differ between the selected jobs</caption>
+                            <thead><tr><th scope="col">Control</th><th scope="col">Left</th><th scope="col">Right</th></tr></thead>
+                            <tbody>@foreach (var difference in _comparison.Differences){<tr><th scope="row">@difference.Field</th><td>@difference.LeftValue</td><td>@difference.RightValue</td></tr>}</tbody>
+                        </table>
+                    </div>
+                    <p class="comparison-boundary">@_comparison.InterpretationBoundary</p>
+                </div>
+            }
+        </section>
+    }
+
+    <section class="safety-contract-panel">
+        <div><span class="eyebrow">SafetyEvaluation · contract 1.0</span><h2>Validation is not a safety guarantee.</h2></div>
+        <ul>
+            <li>Asset URI, media type and SHA-256 digest are allowlisted.</li>
+            <li>Prompts are bounded and retained only as explicit demo evidence.</li>
+            <li>No semantic alignment or unsafe-content detector runs in this release.</li>
+            <li>Every replay therefore remains <strong>Review required</strong>.</li>
+        </ul>
+    </section>
+}
+
+@code {
+    private ConditionedGenerationSummaryResource? _summary;
+    private ConditionedGenerationCatalogResource? _catalog;
+    private IReadOnlyList<GenerationJobResource> _jobs = [];
+    private GenerationJobResource? _createdJob;
+    private OutputComparisonResource? _comparison;
+    private readonly ControlFormModel _form = new();
+    private Guid _leftJobId;
+    private Guid _rightJobId;
+    private bool _loading = true;
+    private bool _submitting;
+    private bool _comparing;
+    private string? _loadError;
+    private string? _submitError;
+    private string? _comparisonError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var summaryTask = Api.GetConditionedGenerationSummaryAsync();
+            var catalogTask = Api.GetConditionedGenerationCatalogAsync();
+            var jobsTask = Api.ListConditionedGenerationJobsAsync();
+            await Task.WhenAll(summaryTask, catalogTask, jobsTask);
+            _summary = await summaryTask;
+            _catalog = await catalogTask;
+            _jobs = await jobsTask;
+            _form.AdapterSlug = _catalog.Adapters.First().Slug;
+            _form.ConditionAssetSlug = _catalog.ConditionAssets.First().Slug;
+            _form.Prompt = _catalog.Defaults.Prompt;
+            _form.NegativePrompt = _catalog.Defaults.NegativePrompt;
+            _form.Seed = _catalog.Defaults.Seed;
+            _form.Steps = _catalog.Defaults.Steps;
+            _form.GuidanceScale = _catalog.Defaults.GuidanceScale;
+            SetComparisonDefaults();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _loadError = "The control API did not return the conditioned-generation registry. No local fallback was displayed.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task CreateReplayAsync()
+    {
+        _submitting = true;
+        _submitError = null;
+        try
+        {
+            _createdJob = await Api.CreateConditionedGenerationJobAsync(
+                new CreateGenerationJobRequest(
+                    _form.AdapterSlug,
+                    _form.ConditionAssetSlug,
+                    _form.Prompt,
+                    _form.NegativePrompt,
+                    _form.Seed,
+                    _form.Steps,
+                    _form.GuidanceScale),
+                $"web-{Guid.NewGuid():N}");
+            _jobs = await Api.ListConditionedGenerationJobsAsync();
+            SetComparisonDefaults();
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _submitError = "The API rejected or could not persist the replay. Review the bounded controls and retry.";
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private async Task CompareAsync()
+    {
+        _comparing = true;
+        _comparisonError = null;
+        try
+        {
+            _comparison = await Api.CompareConditionedGenerationOutputsAsync(new(_leftJobId, _rightJobId));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _comparisonError = "The API could not compare the selected manifests.";
+        }
+        finally
+        {
+            _comparing = false;
+        }
+    }
+
+    private void SetComparisonDefaults()
+    {
+        if (_jobs.Count < 2) return;
+        _leftJobId = _jobs[0].Id;
+        _rightJobId = _jobs[1].Id;
+    }
+
+    private static string SplitPascalCase(string value) =>
+        string.Concat(value.Select((character, index) => index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()));
+
+    private sealed class ControlFormModel
+    {
+        [Required] public string AdapterSlug { get; set; } = string.Empty;
+        [Required] public string ConditionAssetSlug { get; set; } = string.Empty;
+        [Required, StringLength(400, MinimumLength = 3)] public string Prompt { get; set; } = string.Empty;
+        [StringLength(400)] public string NegativePrompt { get; set; } = string.Empty;
+        [Range(0, int.MaxValue)] public long Seed { get; set; }
+        [Range(1, 50)] public int Steps { get; set; }
+        [Range(typeof(decimal), "0", "20")] public decimal GuidanceScale { get; set; }
+    }
+}

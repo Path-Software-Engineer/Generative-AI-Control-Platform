@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title description">
+  <title id="title">Epoch 15 reference fixture</title>
+  <desc id="description">Repeated and distinct geometric modes used to explain diversity inspection during GAN training. It is not model output.</desc>
+  <rect width="640" height="360" rx="28" fill="#0a0f19"/>
+  <g stroke-width="8">
+    <rect x="62" y="72" width="108" height="108" rx="24" fill="#10201f" stroke="#72d6c9"/>
+    <circle cx="256" cy="126" r="54" fill="#211a12" stroke="#ffb86b"/>
+    <path d="M390 180l58-108 60 108z" fill="#19152a" stroke="#a78bfa" stroke-linejoin="round"/>
+    <rect x="518" y="78" width="62" height="102" rx="24" fill="#111b2b" stroke="#4b8bf4"/>
+    <rect x="82" y="222" width="88" height="62" rx="22" fill="#151d2b" stroke="#4b8bf4"/>
+    <circle cx="280" cy="250" r="37" fill="#10201f" stroke="#72d6c9"/>
+    <path d="M408 286l42-70 44 70z" fill="#211a12" stroke="#ffb86b" stroke-linejoin="round"/>
+  </g>
+  <text x="34" y="326" fill="#98a3b7" font-family="monospace" font-size="14">EPOCH 015 · REFERENCE FIXTURE · DIVERSITY REVIEW</text>
+</svg>

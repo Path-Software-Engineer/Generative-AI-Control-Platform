@@ -1,0 +1,19 @@
+<article class="note-card">
+    <div class="note-meta">
+        <span>@Note.FamilySlug.ToUpperInvariant()</span>
+        <span>Published · v@(Note.Version)</span>
+    </div>
+    <h2>@Note.Title</h2>
+    <p>@Note.Summary</p>
+    <div class="mini-flow" aria-hidden="true">
+        @foreach (var stage in Note.Stages)
+        {
+            <span title="@stage.Label"></span>
+        }
+    </div>
+    <a class="button secondary" href="/notes/@Note.Slug">Read visual note</a>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ModelNoteResource Note { get; set; } = default!;
+}

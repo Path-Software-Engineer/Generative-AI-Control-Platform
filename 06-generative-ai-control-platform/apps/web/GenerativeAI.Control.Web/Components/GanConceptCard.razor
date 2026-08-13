@@ -1,0 +1,13 @@
+<article class="gan-concept-card">
+    <div class="gan-card-head"><span>@Concept.Role</span><code>0@Concept.DisplayOrder</code></div>
+    <h3>@Concept.Title</h3>
+    <p>@Concept.Description</p>
+    <dl>
+        <div><dt>Training responsibility</dt><dd>@Concept.TrainingResponsibility</dd></div>
+        <div><dt>Interpretation boundary</dt><dd>@Concept.InterpretationBoundary</dd></div>
+    </dl>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GanConceptCardResource Concept { get; set; } = default!;
+}

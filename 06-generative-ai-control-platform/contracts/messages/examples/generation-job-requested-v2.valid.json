@@ -1,0 +1,20 @@
+{
+  "event_id": "97000000-0000-0000-0000-000000000001",
+  "message_type": "generation.job.requested.v2",
+  "schema_version": "1.0",
+  "occurred_at": "2026-08-11T19:30:00Z",
+  "correlation_id": "97000000-0000-0000-0000-000000000002",
+  "causation_id": "97000000-0000-0000-0000-000000000003",
+  "job_id": "97000000-0000-0000-0000-000000000004",
+  "attempt": 1,
+  "payload": {
+    "adapter_slug": "controlled-evidence-replay-v1",
+    "condition_asset_slug": "edge-arch",
+    "prompt": "A minimal architectural arch with a warm horizon",
+    "negative_prompt": "unsupported detail",
+    "seed": 2407,
+    "steps": 28,
+    "guidance_scale": 6.5,
+    "requested_by": "portfolio-demo"
+  }
+}

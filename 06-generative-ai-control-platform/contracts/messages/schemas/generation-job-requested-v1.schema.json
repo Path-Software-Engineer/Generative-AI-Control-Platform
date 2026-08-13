@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://generative-control.local/schemas/generation-job-requested-v1.schema.json",
+  "allOf": [
+    { "$ref": "message-envelope-v1.schema.json" },
+    {
+      "properties": {
+        "message_type": { "const": "generation.job.requested.v1" },
+        "payload": {
+          "type": "object",
+          "required": ["model_registration", "artifact_manifest_uri", "requested_by"],
+          "properties": {
+            "model_registration": { "type": "string", "pattern": "^[a-z0-9-]+/[0-9]+\\.[0-9]+$" },
+            "artifact_manifest_uri": { "type": "string", "maxLength": 500 },
+            "requested_by": { "type": "string", "maxLength": 160 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

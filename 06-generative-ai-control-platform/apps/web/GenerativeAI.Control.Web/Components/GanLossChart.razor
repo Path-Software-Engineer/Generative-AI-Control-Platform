@@ -1,0 +1,58 @@
+@using System.Globalization
+
+<figure class="loss-chart">
+    <div class="chart-legend" aria-hidden="true">
+        <span><i class="legend-generator"></i>Generator</span>
+        <span><i class="legend-discriminator"></i>Discriminator</span>
+    </div>
+    <svg viewBox="0 0 720 280" role="img" aria-labelledby="loss-chart-title loss-chart-description">
+        <title id="loss-chart-title">Generator and discriminator loss reference series</title>
+        <desc id="loss-chart-description">Seven pedagogical observations from epoch 1 through epoch 30. These values are a controlled fixture, not measured training output.</desc>
+        <g class="chart-grid">
+            <line x1="54" y1="32" x2="54" y2="230" />
+            <line x1="54" y1="230" x2="690" y2="230" />
+            <line x1="54" y1="164" x2="690" y2="164" />
+            <line x1="54" y1="98" x2="690" y2="98" />
+            <line x1="54" y1="32" x2="690" y2="32" />
+        </g>
+        <polyline class="loss-line generator-line" points="@GeneratorPolyline" />
+        <polyline class="loss-line discriminator-line" points="@DiscriminatorPolyline" />
+        @foreach (var point in ChartPoints)
+        {
+            <g class="loss-observation" @key="point.Epoch">
+                <circle class="generator-point" cx="@Format(point.X)" cy="@Format(point.GeneratorY)" r="5" />
+                <circle class="discriminator-point" cx="@Format(point.X)" cy="@Format(point.DiscriminatorY)" r="5" />
+                <text class="chart-label" x="@Format(point.X)" y="255" text-anchor="middle">@point.Epoch</text>
+            </g>
+        }
+        <text class="chart-axis-title" x="372" y="276" text-anchor="middle">Epoch</text>
+    </svg>
+    <figcaption>Loss proximity is contextual. Review the sample plates and failure notes before drawing conclusions.</figcaption>
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GanLossObservationResource> Points { get; set; } = [];
+
+    private IReadOnlyList<ChartPoint> ChartPoints
+    {
+        get
+        {
+            if (Points.Count == 0) return [];
+            const double left = 54;
+            const double top = 32;
+            const double width = 636;
+            const double height = 198;
+            var maximum = Math.Max(1d, Points.Max(point => (double)Math.Max(point.GeneratorLoss, point.DiscriminatorLoss)) * 1.08d);
+            return Points.Select((point, index) => new ChartPoint(
+                point.Epoch,
+                left + (Points.Count == 1 ? width / 2 : width * index / (Points.Count - 1)),
+                top + height - ((double)point.GeneratorLoss / maximum * height),
+                top + height - ((double)point.DiscriminatorLoss / maximum * height))).ToArray();
+        }
+    }
+
+    private string GeneratorPolyline => string.Join(' ', ChartPoints.Select(point => $"{Format(point.X)},{Format(point.GeneratorY)}"));
+    private string DiscriminatorPolyline => string.Join(' ', ChartPoints.Select(point => $"{Format(point.X)},{Format(point.DiscriminatorY)}"));
+    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private sealed record ChartPoint(int Epoch, double X, double GeneratorY, double DiscriminatorY);
+}

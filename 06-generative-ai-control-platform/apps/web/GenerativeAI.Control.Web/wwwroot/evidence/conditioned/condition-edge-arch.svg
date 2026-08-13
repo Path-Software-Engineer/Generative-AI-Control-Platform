@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+  <title id="title">Registered edge-map condition</title>
+  <desc id="description">A cyan structural edge map showing an arch over a geometric horizon.</desc>
+  <rect width="960" height="540" fill="#080b14"/>
+  <g fill="none" stroke="#72d6c9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 430H850" opacity=".55"/>
+    <path d="M250 430V310C250 182 353 78 480 78s230 104 230 232v120"/>
+    <path d="M330 430V316c0-84 67-152 150-152s150 68 150 152v114" opacity=".7"/>
+    <path d="M480 80v350M250 310h460" opacity=".35"/>
+  </g>
+  <g fill="#ffb86b">
+    <circle cx="250" cy="430" r="9"/><circle cx="710" cy="430" r="9"/><circle cx="480" cy="80" r="9"/>
+  </g>
+</svg>

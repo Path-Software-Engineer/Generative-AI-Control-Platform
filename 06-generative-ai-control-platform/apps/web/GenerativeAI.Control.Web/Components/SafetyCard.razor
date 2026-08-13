@@ -1,0 +1,16 @@
+<article class="safety-card severity-@Note.Severity.ToLowerInvariant()">
+    <div class="safety-heading">
+        <span>@Note.Severity</span>
+        <span>v@(Note.Version)</span>
+    </div>
+    <h2>@Note.Title</h2>
+    <dl>
+        <div><dt>Risk</dt><dd>@Note.Risk</dd></div>
+        <div><dt>Control</dt><dd>@Note.Control</dd></div>
+        <div><dt>Remaining boundary</dt><dd>@Note.Limitation</dd></div>
+    </dl>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public SafetyNoteResource Note { get; set; } = default!;
+}

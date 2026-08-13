@@ -1,0 +1,14 @@
+<ol class="flow-diagram" aria-label="@AriaLabel">
+    @foreach (var stage in Stages.OrderBy(stage => stage.Position))
+    {
+        <li>
+            <span class="flow-number">@stage.Position.ToString("00")</span>
+            <div><strong>@stage.Label</strong><span>@stage.Description</span></div>
+        </li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ModelNoteStageResource> Stages { get; set; } = [];
+    [Parameter] public string AriaLabel { get; set; } = "Generative model stages";
+}

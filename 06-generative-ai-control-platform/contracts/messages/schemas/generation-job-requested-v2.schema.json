@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://generative-control.local/schemas/generation-job-requested-v2.schema.json",
+  "allOf": [
+    { "$ref": "message-envelope-v1.schema.json" },
+    {
+      "properties": {
+        "message_type": { "const": "generation.job.requested.v2" },
+        "payload": {
+          "type": "object",
+          "required": ["adapter_slug", "condition_asset_slug", "prompt", "negative_prompt", "seed", "steps", "guidance_scale", "requested_by"],
+          "properties": {
+            "adapter_slug": { "type": "string", "const": "controlled-evidence-replay-v1" },
+            "condition_asset_slug": { "type": "string", "enum": ["edge-arch", "depth-terrace", "pose-orbit"] },
+            "prompt": { "type": "string", "minLength": 3, "maxLength": 400 },
+            "negative_prompt": { "type": "string", "maxLength": 400 },
+            "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+            "steps": { "type": "integer", "minimum": 1, "maximum": 50 },
+            "guidance_scale": { "type": "number", "minimum": 0, "maximum": 20 },
+            "requested_by": { "type": "string", "minLength": 1, "maxLength": 160 }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../GenerativeAI.Control.Domain/GenerativeAI.Control.Domain.csproj" />
+  </ItemGroup>
+</Project>

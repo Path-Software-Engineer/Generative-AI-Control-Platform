@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0",
+  "artifactId": "diffusion-visual-note-v1",
+  "family": "diffusion",
+  "contentType": "application/vnd.generative-control.visual-note+json",
+  "source": "Sprint 1 editorial synthesis",
+  "evidenceBoundary": "Conceptual note only; executable diffusion artifacts remain owned by AI Engineer Project 32."
+}

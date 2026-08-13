@@ -1,0 +1,19 @@
+<article class="condition-asset-card @(Selected ? "selected" : string.Empty)">
+    <div class="condition-image-wrap">
+        <img src="@Asset.Uri" alt="@Asset.Label registered @SplitPascalCase(Asset.Kind).ToLowerInvariant() condition" />
+        <span>@SplitPascalCase(Asset.Kind)</span>
+    </div>
+    <div class="condition-asset-copy">
+        <h3>@Asset.Label</h3>
+        <code>sha256:@Asset.Sha256[..12]</code>
+        <p>@Asset.Provenance</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ConditionAssetResource Asset { get; set; } = null!;
+    [Parameter] public bool Selected { get; set; }
+
+    private static string SplitPascalCase(string value) =>
+        string.Concat(value.Select((character, index) => index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()));
+}

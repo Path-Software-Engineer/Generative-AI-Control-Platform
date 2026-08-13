@@ -1,0 +1,172 @@
+@page "/gan-progress"
+@inject IControlApiClient Api
+
+<PageTitle>GAN Training Progress Board</PageTitle>
+
+<section class="gan-hero">
+    <div>
+        <span class="eyebrow">Sprint 02 · registered GAN evidence</span>
+        <h1>Read the trajectory.<br /><span>Question every curve.</span></h1>
+        <p>Review the generator, discriminator, losses, sample checkpoints and failure modes as one evidence chain. This board never turns a single loss into a quality certificate.</p>
+    </div>
+    <div class="adversarial-mark" aria-label="Generator and discriminator connected in an adversarial loop">
+        <span class="mark-generator">G</span>
+        <span class="mark-arrow">⇄</span>
+        <span class="mark-discriminator">D</span>
+    </div>
+</section>
+
+@if (_loading)
+{
+    <LoadingPanel />
+}
+else if (_error is not null)
+{
+    <ErrorPanel Message="@_error" />
+}
+else if (_run is not null && _summary is not null)
+{
+    <section class="evidence-strip gan-evidence-strip" aria-label="GAN progress evidence summary">
+        <div><span>Registered runs</span><strong>@_summary.RegisteredRunCount</strong></div>
+        <div><span>Loss observations</span><strong>@_summary.LossObservationCount</strong></div>
+        <div><span>Epoch plates</span><strong>@_summary.SnapshotCount</strong></div>
+        <div><span>Live training jobs</span><strong>0</strong></div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Adversarial system</span><h2>Three responsibilities. One coupled loop.</h2></div>
+            <p>Concept cards explain what each part optimizes and where that explanation stops.</p>
+        </div>
+        <div class="gan-concept-grid">
+            @foreach (var concept in _concepts)
+            {
+                <GanConceptCard Concept="concept" />
+            }
+        </div>
+    </section>
+
+    <section class="section-block run-board">
+        <header class="run-header">
+            <div>
+                <span class="eyebrow">Registered progress record</span>
+                <h2>@_run.Name</h2>
+                <p>@_run.Architecture</p>
+            </div>
+            <div class="run-status-stack">
+                <span class="status-pill">@SplitPascalCase(_run.Status)</span>
+                <span class="fixture-pill">@SplitPascalCase(_run.EvidenceKind)</span>
+            </div>
+        </header>
+        <dl class="run-metadata">
+            <div><dt>Dataset</dt><dd>@_run.Dataset</dd></div>
+            <div><dt>Latent input</dt><dd>@_run.LatentDimensions dimensions</dd></div>
+            <div><dt>Tracked horizon</dt><dd>@_run.TotalEpochs epochs</dd></div>
+            <div><dt>Registered</dt><dd>@_run.RegisteredAt.ToString("yyyy-MM-dd")</dd></div>
+        </dl>
+        <div class="fixture-boundary">
+            <span aria-hidden="true">!</span>
+            <div><strong>Evidence boundary</strong><p>@_run.EvidenceBoundary</p></div>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Loss log visualization</span><h2>Two objectives, read together.</h2></div>
+            <p>The same epochs drive both the chart and the audit table. Exact values remain visible and contextualized.</p>
+        </div>
+        <GanLossChart Points="_run.LossObservations" />
+        <div class="loss-table-wrap">
+            <table class="loss-table">
+                <caption>Controlled reference observations by epoch</caption>
+                <thead><tr><th scope="col">Epoch</th><th scope="col">Generator loss</th><th scope="col">Discriminator loss</th><th scope="col">Interpretation</th></tr></thead>
+                <tbody>
+                    @foreach (var point in _run.LossObservations)
+                    {
+                        <tr>
+                            <th scope="row">@point.Epoch</th>
+                            <td>@point.GeneratorLoss.ToString("0.0000")</td>
+                            <td>@point.DiscriminatorLoss.ToString("0.0000")</td>
+                            <td>@point.Interpretation</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Epoch comparison</span><h2>Compare samples before accepting a story.</h2></div>
+            <p>Every plate has a stable path, SHA-256 digest and explicit qualitative note.</p>
+        </div>
+        <div class="sample-grid">
+            @foreach (var snapshot in _run.Snapshots)
+            {
+                <GanSampleCard Snapshot="snapshot" />
+            }
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div><span class="eyebrow">Failure review</span><h2>A running loop can still fail.</h2></div>
+            <p>Failure cards separate the observable signal, the evidence available here and the action a real experiment would require.</p>
+        </div>
+        <div class="failure-grid">
+            @foreach (var failure in _run.FailureModes)
+            {
+                <GanFailureCard Failure="failure" />
+            }
+        </div>
+    </section>
+
+    <section class="training-report">
+        <div><span class="eyebrow">Visual training report</span><h2>What this board proves.</h2></div>
+        <ul>
+            <li>The platform persists and exposes one coherent GAN progress record.</li>
+            <li>@_run.LossObservations.Count loss observations remain aligned with @_run.Snapshots.Count immutable epoch plates.</li>
+            <li>Failure modes are reviewed beside numeric and visual evidence.</li>
+            <li>No worker, GPU, live job, generated image or convergence claim is presented.</li>
+        </ul>
+    </section>
+}
+
+@code {
+    private GanProgressSummaryResource? _summary;
+    private GanTrainingRunResource? _run;
+    private IReadOnlyList<GanConceptCardResource> _concepts = [];
+    private bool _loading = true;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var summaryTask = Api.GetGanProgressSummaryAsync();
+            var conceptsTask = Api.ListGanConceptCardsAsync();
+            var runsTask = Api.ListGanTrainingRunsAsync();
+            await Task.WhenAll(summaryTask, conceptsTask, runsTask);
+            _summary = await summaryTask;
+            _concepts = await conceptsTask;
+            var runs = await runsTask;
+            if (runs.Count == 0 || string.IsNullOrWhiteSpace(_summary.LatestRunSlug))
+            {
+                throw new InvalidOperationException("No registered GAN progress evidence was returned.");
+            }
+            _run = await Api.FindGanTrainingRunAsync(_summary.LatestRunSlug)
+                ?? throw new InvalidOperationException("The registered GAN progress run could not be resolved.");
+        }
+        catch (Exception exception) when (exception is HttpRequestException or InvalidOperationException)
+        {
+            _error = "The control API did not return the registered GAN progress evidence. No local fallback was displayed.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string SplitPascalCase(string value) =>
+        string.Concat(value.Select((character, index) => index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()));
+}

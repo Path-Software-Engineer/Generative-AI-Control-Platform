@@ -1,0 +1,19 @@
+<article class="sample-card">
+    <div class="sample-image-wrap">
+        <img src="@Snapshot.SampleUri" alt="@Snapshot.Caption. @Snapshot.DiversityNote" width="640" height="360" />
+        <span>Epoch @Snapshot.Epoch.ToString("D3")</span>
+    </div>
+    <div class="sample-copy">
+        <h3>@Snapshot.Caption</h3>
+        <p>@Snapshot.DiversityNote</p>
+        <code>sha256:@(Snapshot.Sha256[..12])…</code>
+        @if (Snapshot.IsReferenceOnly)
+        {
+            <strong>Reference fixture · not model output</strong>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GanEpochSnapshotResource Snapshot { get; set; } = default!;
+}

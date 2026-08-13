@@ -1,0 +1,44 @@
+{
+  "asyncapi": "3.0.0",
+  "info": {
+    "title": "Generative job lifecycle contracts",
+    "version": "2.0.0",
+    "description": "Versioned lifecycle contracts. Sprint 3 registers a conditioned-control message without activating a broker or model worker."
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "generationJobCommands": {
+      "address": "generation.jobs.commands.v1",
+      "messages": { "jobRequested": { "$ref": "#/components/messages/JobRequested" } }
+    },
+    "generationJobEvents": {
+      "address": "generation.jobs.events.v1",
+      "messages": { "jobProgressed": { "$ref": "#/components/messages/JobProgressed" } }
+    },
+    "conditionedGenerationCommands": {
+      "address": "generation.conditioned.commands.v2",
+      "messages": { "conditionedJobRequested": { "$ref": "#/components/messages/ConditionedJobRequested" } }
+    }
+  },
+  "operations": {
+    "requestGeneration": { "action": "send", "channel": { "$ref": "#/channels/generationJobCommands" }, "messages": [{ "$ref": "#/channels/generationJobCommands/messages/jobRequested" }] },
+    "observeProgress": { "action": "receive", "channel": { "$ref": "#/channels/generationJobEvents" }, "messages": [{ "$ref": "#/channels/generationJobEvents/messages/jobProgressed" }] },
+    "requestConditionedGeneration": { "action": "send", "channel": { "$ref": "#/channels/conditionedGenerationCommands" }, "messages": [{ "$ref": "#/channels/conditionedGenerationCommands/messages/conditionedJobRequested" }] }
+  },
+  "components": {
+    "messages": {
+      "JobRequested": {
+        "name": "generation.job.requested.v1",
+        "payload": { "$ref": "./schemas/generation-job-requested-v1.schema.json" }
+      },
+      "JobProgressed": {
+        "name": "generation.job.progressed.v1",
+        "payload": { "$ref": "./schemas/generation-job-progressed-v1.schema.json" }
+      },
+      "ConditionedJobRequested": {
+        "name": "generation.job.requested.v2",
+        "payload": { "$ref": "./schemas/generation-job-requested-v2.schema.json" }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title description">
+  <title id="title">Controlled reference output for the pose-map condition</title>
+  <desc id="description">An abstract articulated figure within luminous orbital rings.</desc>
+  <defs><radialGradient id="glow"><stop stop-color="#30274c"/><stop offset="1" stop-color="#080b14"/></radialGradient></defs>
+  <rect width="960" height="540" fill="url(#glow)"/>
+  <g fill="none" stroke="#4b8bf4" stroke-width="4" opacity=".72">
+    <ellipse cx="480" cy="276" rx="300" ry="124" transform="rotate(18 480 276)"/>
+    <ellipse cx="480" cy="276" rx="300" ry="124" transform="rotate(-18 480 276)"/>
+  </g>
+  <g fill="none" stroke="#a78bfa" stroke-width="24" stroke-linecap="round">
+    <circle cx="480" cy="120" r="38" fill="#ffb86b" stroke="none"/>
+    <path d="M480 170v135M480 208L358 270M480 208l126 60M480 304L398 430M480 304l102 126"/>
+  </g>
+  <g fill="#72d6c9"><circle cx="358" cy="270" r="14"/><circle cx="606" cy="268" r="14"/><circle cx="398" cy="430" r="14"/><circle cx="582" cy="430" r="14"/></g>
+</svg>

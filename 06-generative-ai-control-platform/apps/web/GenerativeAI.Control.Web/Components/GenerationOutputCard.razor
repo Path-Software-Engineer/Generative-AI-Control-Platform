@@ -1,0 +1,21 @@
+<article class="generation-output-card">
+    <div class="generation-output-image">
+        <img src="@Output.Uri" alt="@Output.Caption" />
+        <span>@(Output.IsReferenceOnly ? "Reference replay" : "Imported output")</span>
+    </div>
+    <div class="generation-output-copy">
+        <h3>@Output.Caption</h3>
+        <dl>
+            <div><dt>Evidence</dt><dd>@SplitPascalCase(Output.EvidenceKind)</dd></div>
+            <div><dt>Digest</dt><dd><code>sha256:@Output.Sha256[..12]</code></dd></div>
+        </dl>
+        <p>@Output.Provenance</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public GenerationOutputResource Output { get; set; } = null!;
+
+    private static string SplitPascalCase(string value) =>
+        string.Concat(value.Select((character, index) => index > 0 && char.IsUpper(character) ? $" {character}" : character.ToString()));
+}
